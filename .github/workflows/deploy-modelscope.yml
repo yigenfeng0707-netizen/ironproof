@@ -1,0 +1,192 @@
+name: Deploy to ModelScope Studio (Docker)
+
+# 流程：push 到 main → 预检/密钥扫描 → 本地冒烟（uvicorn :7860）
+#      → 把 studio/ 同步到魔搭创空间 Git 仓库 → OpenAPI 触发部署 → 轮询状态并输出日志
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "studio/**"
+      - ".github/workflows/deploy-modelscope.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modelscope-studio-deploy
+  cancel-in-progress: false
+
+env:
+  MODELSCOPE_ENDPOINT: https://www.modelscope.cn
+  MODELSCOPE_GIT_HOST: www.modelscope.cn
+
+jobs:
+  deploy:
+    name: Smoke test → sync → deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: studio/requirements.txt
+
+      - name: Preflight — required files & secret scan
+        run: |
+          set -euo pipefail
+          test -f studio/Dockerfile
+          test -f studio/app/main.py
+          test -f studio/app/static/index.html
+          python3 - <<'PY'
+          import pathlib, re, sys
+          root = pathlib.Path("studio")
+          patterns = [
+              r"sk-[A-Za-z0-9_\-]{16,}",
+              r"ms-[A-Za-z0-9_\-]{24,}",
+              r"ghp_[A-Za-z0-9]{20,}",
+              r"github_pat_[A-Za-z0-9_]{20,}",
+              r"AKIA[0-9A-Z]{16}",
+              r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----",
+          ]
+          exts = {".py", ".js", ".html", ".css", ".md", ".txt", ".yml", ".yaml", ".json", ".sh", ".toml"}
+          bad = []
+          for p in root.rglob("*"):
+              if p.is_file() and (p.suffix.lower() in exts or p.name.startswith(".env")):
+                  text = p.read_text(encoding="utf-8", errors="ignore")
+                  for pat in patterns:
+                      if re.search(pat, text):
+                          bad.append(f"{p}: matches {pat}")
+          if bad:
+              print("\n".join(bad))
+              sys.exit(1)
+          print("secret scan ok")
+          PY
+          python3 -m compileall -q studio/app
+          echo "compile ok"
+
+      - name: Smoke test the app (uvicorn on 0.0.0.0:7860)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet -r studio/requirements.txt
+          (cd studio && nohup python3 -m uvicorn app.main:app --host 127.0.0.1 --port 7860 >/tmp/uvicorn.log 2>&1 &)
+          ok=0
+          for i in $(seq 1 25); do
+            if curl -fsS http://127.0.0.1:7860/healthz >/tmp/health.json 2>/dev/null; then ok=1; break; fi
+            sleep 1
+          done
+          if [ "$ok" != "1" ]; then echo "server did not start"; cat /tmp/uvicorn.log; exit 1; fi
+          cat /tmp/health.json; echo
+          grep -q '"status":"ok"' /tmp/health.json
+          curl -fsS http://127.0.0.1:7860/ | grep -q 'IronProof'
+          curl -fsS http://127.0.0.1:7860/static/app.js | grep -q 'renderEvidence'
+          curl -fsS http://127.0.0.1:7860/api/meta | grep -q '"stage":"preview"'
+          echo "smoke test ok"
+
+      - name: Check deployment configuration
+        env:
+          MODELSCOPE_STUDIO: ${{ vars.MODELSCOPE_STUDIO }}
+          MODELSCOPE_TOKEN: ${{ secrets.MODELSCOPE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MODELSCOPE_STUDIO:-}" ]; then
+            echo "::error::缺少仓库变量 MODELSCOPE_STUDIO（格式 <owner>/<studio>，例如 fengyigen/ironproof）"
+            exit 1
+          fi
+          if [ -z "${MODELSCOPE_TOKEN:-}" ]; then
+            echo "::error::缺少仓库密钥 MODELSCOPE_TOKEN（魔搭访问令牌）"
+            exit 1
+          fi
+          echo "target studio: ${MODELSCOPE_STUDIO}"
+
+      - name: Sync studio/ to ModelScope Studio repository
+        env:
+          MODELSCOPE_STUDIO: ${{ vars.MODELSCOPE_STUDIO }}
+          MODELSCOPE_TOKEN: ${{ secrets.MODELSCOPE_TOKEN }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          REMOTE="https://oauth2:${MODELSCOPE_TOKEN}@${MODELSCOPE_GIT_HOST}/studios/${MODELSCOPE_STUDIO}.git"
+          rm -rf ms-studio
+          if git clone --depth 1 --branch master "$REMOTE" ms-studio 2>/dev/null; then
+            echo "cloned existing ModelScope studio repo"
+          else
+            echo "studio repo appears empty; initializing a fresh master"
+            mkdir -p ms-studio
+            git -C ms-studio init -b master
+            git -C ms-studio remote add origin "$REMOTE"
+          fi
+          # 保留 .git 与 .gitattributes；其余工作区内容替换为 studio/
+          find ms-studio -mindepth 1 -maxdepth 1 ! -name .git ! -name .gitattributes -exec rm -rf {} +
+          cp -a studio/. ms-studio/
+          cd ms-studio
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no file changes to sync"
+          else
+            git commit -m "deploy: sync studio from ${GITHUB_REPOSITORY}@${GITHUB_SHA::7}"
+            git push origin HEAD:master
+            echo "pushed to ModelScope studio repo: ${MODELSCOPE_STUDIO}"
+          fi
+
+      - name: Trigger ModelScope deploy (OpenAPI)
+        env:
+          MODELSCOPE_STUDIO: ${{ vars.MODELSCOPE_STUDIO }}
+          MODELSCOPE_TOKEN: ${{ secrets.MODELSCOPE_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl -fsS -X POST "${MODELSCOPE_ENDPOINT}/openapi/v1/studios/${MODELSCOPE_STUDIO}/deploy" \
+            -H "Authorization: Bearer ${MODELSCOPE_TOKEN}" \
+            -H "Accept: application/json" | tee /tmp/deploy.json
+          echo
+
+      - name: Wait for deployment → Running
+        env:
+          MODELSCOPE_STUDIO: ${{ vars.MODELSCOPE_STUDIO }}
+          MODELSCOPE_TOKEN: ${{ secrets.MODELSCOPE_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "waiting 20s for the new build to start..."
+          sleep 20
+          for i in $(seq 1 60); do
+            resp=$(curl -sS "${MODELSCOPE_ENDPOINT}/openapi/v1/studios/${MODELSCOPE_STUDIO}" -H "Authorization: Bearer ${MODELSCOPE_TOKEN}" || true)
+            status=$(printf '%s' "$resp" | python3 -c "
+          import sys, json
+          try:
+              d = json.load(sys.stdin).get('data') or {}
+              print(d.get('status') or 'unknown')
+          except Exception:
+              print('parse-error')
+          " 2>/dev/null || echo parse-error)
+            echo "[$i/60] status=${status}"
+            case "$status" in
+              Running|running)
+                echo "deployed: https://www.modelscope.cn/studios/${MODELSCOPE_STUDIO}"
+                exit 0
+                ;;
+              Failed|failed|Error|error|Stopped|stopped)
+                echo "deployment ended with status=${status}"
+                break
+                ;;
+            esac
+            sleep 10
+          done
+          echo "::warning::部署未在等待窗口内变为 Running，输出构建/运行日志供排查"
+          echo "----- build logs -----"
+          curl -sS "${MODELSCOPE_ENDPOINT}/openapi/v1/studios/${MODELSCOPE_STUDIO}/logs/build" \
+            -H "Authorization: Bearer ${MODELSCOPE_TOKEN}" | tail -c 5000 || true
+          echo
+          echo "----- run logs -----"
+          curl -sS "${MODELSCOPE_ENDPOINT}/openapi/v1/studios/${MODELSCOPE_STUDIO}/logs/run?page_num=1&page_size=100" \
+            -H "Authorization: Bearer ${MODELSCOPE_TOKEN}" | tail -c 5000 || true
+          echo
+          exit 1

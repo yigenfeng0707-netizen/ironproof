@@ -1,0 +1,30 @@
+# 依赖与本地环境
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# 与项目无关的本地文件
+Pi选课助手-学员版.zip
+
+# 环境变量与密钥（绝不入库）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 助手/系统文件
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 比赛提交产物（按需人工加入仓库）
+submission/*.pdf
+submission/*.xlsx
+submission/*.zip
+submission/registration*.png

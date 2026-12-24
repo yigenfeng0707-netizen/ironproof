@@ -1,0 +1,14 @@
+# 只保留运行所需文件，减小构建上下文
+.git
+.gitignore
+.github
+*.md
+!README.md
+__pycache__/
+*.pyc
+.venv
+venv
+.env
+.env.*
+node_modules
+tests

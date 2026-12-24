@@ -1,0 +1,10 @@
+# 统一以 LF 入库，避免 Docker 构建/Shell 步骤受 CRLF 影响
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.zip binary
+*.woff2 binary

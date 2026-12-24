@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>铁证 IronProof · 汽配产业证据驱动 8D 质量智能体（预览版）</title>
+  <meta name="description" content="铁证 IronProof —— 面向汽配产业的证据驱动 8D 质量智能体。每条事实都能点回证据，每个根因都由工程师拍板。">
+  <meta name="theme-color" content="#0E1116">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="preview-bar" role="note">
+    <span class="preview-dot" aria-hidden="true"></span>
+    <strong>预览版 v0.1</strong>
+    <span>当前为静态演示界面，展示虚构数据 K-01；AI 实时调用与后端接入中。</span>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="铁证 IronProof 首页">
+      <span class="brand-mark" aria-hidden="true">证</span>
+      <span class="brand-text"><strong>铁证</strong><em>IronProof</em></span>
+    </a>
+    <nav class="nav" aria-label="页面导航">
+      <a href="#story">24 小时</a>
+      <a href="#product">产品</a>
+      <a href="#workbench">K-01 工作台</a>
+      <a href="#trust">三道门槛</a>
+      <a href="#yancheng">为什么是盐城</a>
+    </nav>
+    <a class="btn btn-signal btn-sm" href="#workbench">打开 K-01 工作台</a>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">开放引力 OPC 先锋挑战赛 · 盐城站</p>
+          <h1>让一个质量工程师，<br><span class="hl">就是一支质量部。</span></h1>
+          <p class="hero-sub">铁证 IronProof 是面向汽配产业的<strong>证据驱动 8D 质量智能体</strong>。把 24 小时的围堵倒计时、散落各处的证据和一份中韩双语的 8D，从「一个人熬夜拼出来」变成「有证据、可签批的 15 分钟」。</p>
+          <div class="hero-actions">
+            <a class="btn btn-signal" href="#workbench">体验 K-01 案件工作台</a>
+            <a class="btn btn-ghost" href="#story">先看 60 秒故事</a>
+          </div>
+          <p class="hero-note">每一条根因，都有证据；每一份 8D，都站得住脚。</p>
+        </div>
+
+        <div class="hero-visual" aria-label="K-01 案件卡片预览">
+          <div class="hero-card">
+            <div class="hc-top">
+              <span class="mono hc-id">CASE K-01</span>
+              <span class="badge badge-alert">风险 HIGH</span>
+            </div>
+            <div class="hc-main">
+              <div class="ring" role="img" aria-label="距 24 小时围堵还剩 13 小时 42 分 08 秒">
+                <svg viewBox="0 0 220 220" aria-hidden="true">
+                  <circle cx="110" cy="110" r="92" class="ring-track"/>
+                  <circle cx="110" cy="110" r="92" class="ring-progress" id="hero-ring"/>
+                </svg>
+                <div class="ring-center">
+                  <span class="ring-label">距 24h 围堵</span>
+                  <span class="ring-time mono" id="hero-countdown">13:42:08</span>
+                  <span class="ring-sub">示例倒计时</span>
+                </div>
+              </div>
+              <div class="hc-facts">
+                <div class="hc-fact"><span>客户</span><strong>K Mobility（虚构）</strong></div>
+                <div class="hc-fact"><span>零件</span><strong>座椅骨架</strong></div>
+                <div class="hc-fact"><span>缺陷</span><strong>焊缝开裂</strong></div>
+                <div class="hc-fact hc-conflict"><span>数量</span><strong>37 件 <i>vs</i> 42 件</strong></div>
+              </div>
+            </div>
+            <div class="hc-foot">
+              <span class="ev ev-static"><b>E-01</b> 邮件 · 第2段</span>
+              <span class="ev ev-static ev-alert"><b>E-02</b> XLSX · Sheet1!D14</span>
+              <span class="ev ev-static"><b>E-03</b> 照片2 · 裂纹区</span>
+            </div>
+            <div class="hc-stamp">演示数据 · 虚构</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-strip" aria-label="产品关键数字">
+        <div><b>24h</b><span>围堵倒计时</span></div>
+        <div><b>5</b><span>道人工签批</span></div>
+        <div><b>0</b><span>无证据的事实</span></div>
+        <div><b>≤¥2</b><span>单案目标成本</span></div>
+      </div>
+    </section>
+
+    <!-- ============ STORY ============ -->
+    <section class="section" id="story">
+      <div class="wrap">
+        <p class="kicker">01 / 为什么是现在</p>
+        <h2 class="section-title">23:40，一封韩文客诉邮件，<br>和一个质量工程师的深夜。</h2>
+        <p class="lead">客户要 24 小时围堵、48 小时初版 8D。她手上有 7 张照片、一份 Excel、一封看不懂的韩文邮件。最耗时的不是想根因，而是<strong>从零拼一份「有证据」的 8D</strong>。</p>
+
+        <div class="timeline">
+          <article class="tl-card">
+            <span class="tl-time mono">23:40</span>
+            <h3>收到韩文客诉</h3>
+            <p>「焊缝开裂 37 件，24 小时内提交围堵措施。」翻邮件、查翻译、找旧 8D。</p>
+          </article>
+          <article class="tl-card">
+            <span class="tl-time mono">01:20</span>
+            <h3>拼凑围堵与数量</h3>
+            <p>邮件写 37 件，检验表汇总写 42 件。到底以哪个为准？没人能替她拍板。</p>
+          </article>
+          <article class="tl-card">
+            <span class="tl-time mono">03:00</span>
+            <h3>5Why 卡在第三层</h3>
+            <p>「夹具定位销磨损」只是经验猜测；没有证据，写进 8D 就是责任风险。</p>
+          </article>
+          <article class="tl-card tl-card-good">
+            <span class="tl-time mono">09:00</span>
+            <h3>被客户追问证据</h3>
+            <p>退回重写：根因依据不足、措施与根因不闭环、PFMEA 没更新。再来一遍。</p>
+          </article>
+        </div>
+
+        <div class="contrast">
+          <div class="contrast-col contrast-before">
+            <h3>没有铁证的一夜</h3>
+            <ul>
+              <li>4 小时以上：找证据、翻历史文件、从零拼 Word</li>
+              <li>证据散落：邮件、Excel、照片、离职同事的电脑</li>
+              <li>根因靠经验：假因 → 纠正无效 → 二次投诉</li>
+              <li>韩语靠机翻：术语错一个，专业度归零</li>
+            </ul>
+          </div>
+          <div class="contrast-col contrast-after">
+            <h3>有铁证的一夜</h3>
+            <ul>
+              <li><strong>15 分钟</strong>：初稿、客户回复与证据索引一起生成</li>
+              <li><strong>每条事实可点回原文</strong>：邮件第 2 段、Excel 单元格、照片图区</li>
+              <li><strong>证据不足就只列假设</strong>：根因必须由工程师在 G3 签批</li>
+              <li><strong>越用越懂厂</strong>：脱敏案例入库，PFMEA / 控制计划同步更新</li>
+            </ul>
+          </div>
+        </div>
+        <p class="footnote">＊ 耗时与频次为基于访谈的假设区间，将在设计伙伴试用中校准；演示数据均为虚构。</p>
+      </div>
+    </section>
+
+    <!-- ============ PRODUCT ============ -->
+    <section class="section section-dark" id="product">
+      <div class="wrap">
+        <p class="kicker kicker-light">02 / 铁证 IronProof</p>
+        <h2 class="section-title light">不是另一个 8D 模板工具，<br>而是一个<em>会取证、会拒答、会学习</em>的数字质量部。</h2>
+        <p class="lead lead-light">AI 负责举证和起草，人负责判断和签字。四步闭环，每一步都留下可审计的痕迹。</p>
+
+        <div class="steps">
+          <article class="step">
+            <span class="step-no mono">01</span>
+            <h3>取证</h3>
+            <p class="step-en">Intake &amp; Evidence</p>
+            <p>上传客诉邮件、检验记录、缺陷照片、历史 8D 与 PFMEA。自动抽取案件卡，证据逐条定位，冲突并列暴露，24h 倒计时开始。</p>
+          </article>
+          <article class="step">
+            <span class="step-no mono">02</span>
+            <h3>起草</h3>
+            <p class="step-en">Draft with Citations</p>
+            <p>基于证据的 5M1E 假设、5Why、相似案例、围堵措施、客户回复与 8D 草稿，中 / 韩 / 英三语，每条事实都挂证据角标。</p>
+          </article>
+          <article class="step">
+            <span class="step-no mono">03</span>
+            <h3>签批</h3>
+            <p class="step-en">Human Gates</p>
+            <p>G1 案件卡 → G2 围堵 → G3 根因 → G4 报告 → G5 入库。没有证据，只能写「假设，待验证」；根因由具备资质的工程师拍板。</p>
+          </article>
+          <article class="step">
+            <span class="step-no mono">04</span>
+            <h3>沉淀</h3>
+            <p class="step-en">Learn &amp; Prevent</p>
+            <p>把根因转成 PFMEA / 控制计划更新建议；脱敏案例进入工厂知识库，下一次相似客诉更快、更有依据。</p>
+          </article>
+        </div>
+
+        <div class="principles">
+          <div class="principle">
+            <span class="p-mark">证</span>
+            <div><h4>证据先于结论</h4><p>FACT 没有可定位来源，服务端拒绝写入定稿，或自动降级为 HYPOTHESIS。</p></div>
+          </div>
+          <div class="principle">
+            <span class="p-mark">人</span>
+            <div><h4>人拥有最终判断</h4><p>模型想写「根因已确认」会被改回「待人工确认」；五道签批章一个都不能少。</p></div>
+          </div>
+          <div class="principle">
+            <span class="p-mark">审</span>
+            <div><h4>全过程可审计</h4><p>Prompt 版本、模型、Token、耗时、成本与人工签批，全部留痕在调用账本。</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WORKBENCH ============ -->
+    <section class="section section-workbench" id="workbench">
+      <div class="wrap">
+        <p class="kicker">03 / K-01 案件工作台（可交互预览）</p>
+        <h2 class="section-title">5 个文件，一封韩文客诉，<br>变成一份有证据的 8D。</h2>
+        <p class="lead">下面的界面是<strong>可点击的演示预览</strong>：切换阶段、点击蓝色证据角标查看原文定位、在 D4 选择根因或点击「证据不足」。所有内容为虚构示例，AI 实时调用与导出在正式版接入。</p>
+
+        <div class="wb" aria-label="K-01 案件工作台演示">
+          <div class="wb-top">
+            <div class="wb-case">
+              <span class="mono wb-id">K-01</span>
+              <strong>座椅骨架焊缝开裂</strong>
+              <span class="badge badge-ghost">虚构演示数据</span>
+            </div>
+            <div class="wb-meta">
+              <span class="badge badge-alert">风险 HIGH</span>
+              <span class="badge badge-amber" id="wb-status">D4 根因待确认</span>
+              <span class="wb-timer">距 24h 围堵 <b class="mono" id="wb-countdown">13:42:08</b></span>
+            </div>
+          </div>
+
+          <div class="wb-body">
+            <aside class="wb-side" aria-label="案件与工作流">
+              <div class="side-label">案件收件箱</div>
+              <div class="cases">
+                <button class="case-item is-active" type="button"><span class="mono">K-01</span><span><b>座椅骨架焊缝开裂</b><small>K Mobility（虚构）· HIGH</small></span></button>
+                <button class="case-item" type="button" disabled><span class="mono">K-02</span><span><b>注塑灯壳缺料</b><small>预览版暂未开放</small></span></button>
+                <button class="case-item" type="button" disabled><span class="mono">K-03</span><span><b>电池托盘滑牙</b><small>预览版暂未开放</small></span></button>
+              </div>
+
+              <div class="side-label">8D 工作流</div>
+              <ol class="wf" id="wf">
+                <li><button type="button" data-panel="card" data-stage="D1"><i class="wf-dot done"></i><span><b>D1</b> 团队</span><em>通过</em></button></li>
+                <li><button type="button" data-panel="card" data-stage="D2"><i class="wf-dot done"></i><span><b>D2</b> 问题描述</span><em>通过</em></button></li>
+                <li><button type="button" data-panel="card" data-stage="D3"><i class="wf-dot done"></i><span><b>D3</b> 围堵</span><em>通过</em></button></li>
+                <li><button type="button" data-panel="rootcause" data-stage="D4" class="is-current"><i class="wf-dot current"></i><span><b>D4</b> 根因</span><em>待签批</em></button></li>
+                <li><button type="button" data-panel="report" data-stage="D5"><i class="wf-dot"></i><span><b>D5</b> 纠正措施</span><em>待定</em></button></li>
+                <li><button type="button" data-panel="report" data-stage="D6"><i class="wf-dot"></i><span><b>D6</b> 验证</span><em>待定</em></button></li>
+                <li><button type="button" data-panel="report" data-stage="D7"><i class="wf-dot"></i><span><b>D7</b> 预防</span><em>待定</em></button></li>
+                <li><button type="button" data-panel="report" data-stage="D8"><i class="wf-dot"></i><span><b>D8</b> 结案</span><em>待定</em></button></li>
+              </ol>
+            </aside>
+
+            <section class="wb-main">
+              <div class="wb-tabs" role="tablist" aria-label="工作台视图">
+                <button class="wb-tab is-active" type="button" data-panel="card" role="tab">案件卡</button>
+                <button class="wb-tab" type="button" data-panel="evidence" role="tab">证据台账 <i class="dot dot-alert"></i></button>
+                <button class="wb-tab" type="button" data-panel="rootcause" role="tab">D4 根因</button>
+                <button class="wb-tab" type="button" data-panel="report" role="tab">8D 报告</button>
+                <button class="wb-tab" type="button" data-panel="ledger" role="tab">调用账本</button>
+              </div>
+
+              <!-- PANEL: CARD -->
+              <div class="panel is-active" data-panel="card">
+                <div class="panel-head">
+                  <div><h3>案件卡</h3><p>12 字段抽取 · 每条事实带证据，冲突与缺失自动列出</p></div>
+                  <span class="tag">示例数据</span>
+                </div>
+
+                <div class="fields">
+                  <div class="field"><span>客户</span><b>K Mobility（虚构）</b><button class="ev" type="button" data-ev="E-01"><b>E-01</b> 邮件 · 第2段</button></div>
+                  <div class="field"><span>零件 / 车型</span><b>座椅骨架 · 后排左侧</b><button class="ev" type="button" data-ev="E-01"><b>E-01</b> 邮件 · 第2段</button></div>
+                  <div class="field"><span>缺陷现象</span><b>焊缝开裂（外观可见）</b><button class="ev" type="button" data-ev="E-03"><b>E-03</b> 照片2 · 裂纹区</button></div>
+                  <div class="field field-conflict"><span>不良数量</span><b>37 件 <i>vs</i> 42 件 <em>冲突</em></b><span class="ev-row"><button class="ev" type="button" data-ev="E-01"><b>E-01</b> 邮件</button><button class="ev ev-alert" type="button" data-ev="E-02"><b>E-02</b> Sheet1!D14</button></span></div>
+                  <div class="field"><span>批次</span><b>LOT-2612-A</b><button class="ev" type="button" data-ev="E-04"><b>E-04</b> 照片3 · 批次标签</button></div>
+                  <div class="field"><span>客户时限</span><b>24h 围堵 · 48h 初版 8D</b><button class="ev" type="button" data-ev="E-01"><b>E-01</b> 邮件 · 第2段</button></div>
+                  <div class="field"><span>风险分级</span><b>HIGH <em class="em-soft">RULE-01</em></b><span class="field-note">批量缺陷 37/1200≈3.1% + 客户书面投诉；未命中安全红线词</span></div>
+                  <div class="field"><span>当前状态</span><b id="card-status">D4 根因待确认</b><span class="field-note">D1–D3 已通过人工 Gate；版本 v3</span></div>
+                </div>
+
+                <div class="callout callout-alert">
+                  <div class="callout-title"><span class="ic">!</span> 证据冲突，不替人选</div>
+                  <p>邮件正文写 <b>37 件</b>，检验表汇总写 <b>42 件</b>。铁证把两个值并列展示，等待人工核实——而不是悄悄选一个写进 8D。</p>
+                  <div class="callout-actions">
+                    <button class="ev ev-alert" type="button" data-ev="E-01"><b>E-01</b> 查看邮件原文</button>
+                    <button class="ev ev-alert" type="button" data-ev="E-02"><b>E-02</b> 查看 Sheet1!D14</button>
+                  </div>
+                </div>
+
+                <div class="two-col">
+                  <div class="mini-card">
+                    <h4>证据缺口 · 追问清单</h4>
+                    <ul class="gaps">
+                      <li>焊机编号与当班点检记录 <span>缺失</span></li>
+                      <li>夹具定位销实测间隙与保养记录 <span>缺失</span></li>
+                      <li>近 30 天焊点剥离试验数据 <span>缺失</span></li>
+                    </ul>
+                  </div>
+                  <div class="mini-card">
+                    <h4>给客户的追问邮件（草稿 · 示例）</h4>
+                    <p class="mail-draft">您好，为在 48 小时内提交更有依据的初版 8D，请协助补充：① 本批焊接机台编号与当班点检记录；② 夹具定位销实测间隙与近 3 次保养记录；③ 近 30 天焊点剥离试验数据。其余围堵措施按计划执行中。</p>
+                    <p class="tiny">发送前需工程师确认；预览版不发送任何邮件。</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PANEL: EVIDENCE -->
+              <div class="panel" data-panel="evidence">
+                <div class="panel-head">
+                  <div><h3>证据台账</h3><p>点击任一条事实，右侧查看它在源文件中的位置</p></div>
+                  <span class="tag">6 条示例证据</span>
+                </div>
+                <div class="ev-layout">
+                  <div class="ev-list" role="list">
+                    <button class="ev-row is-active" type="button" data-ev="E-01" role="listitem">
+                      <span class="ev-id">E-01</span>
+                      <span class="ev-fact"><b>客户投诉数量 37 件</b><small>k01_complaint.eml</small></span>
+                      <span class="state state-ok">已核验</span>
+                    </button>
+                    <button class="ev-row" type="button" data-ev="E-02" role="listitem">
+                      <span class="ev-id">E-02</span>
+                      <span class="ev-fact"><b>检验表汇总 42 件</b><small>k01_inspection.xlsx · Sheet1!D14</small></span>
+                      <span class="state state-conflict">冲突</span>
+                    </button>
+                    <button class="ev-row" type="button" data-ev="E-03" role="listitem">
+                      <span class="ev-id">E-03</span>
+                      <span class="ev-fact"><b>焊缝开裂（可见裂纹）</b><small>k01_photos/photo_2.jpg</small></span>
+                      <span class="state state-ok">已核验</span>
+                    </button>
+                    <button class="ev-row" type="button" data-ev="E-04" role="listitem">
+                      <span class="ev-id">E-04</span>
+                      <span class="ev-fact"><b>批次 LOT-2612-A</b><small>k01_photos/photo_3.jpg</small></span>
+                      <span class="state state-ok">已核验</span>
+                    </button>
+                    <button class="ev-row" type="button" data-ev="E-05" role="listitem">
+                      <span class="ev-id">E-05</span>
+                      <span class="ev-fact"><b>焊接电流 2 条低于下限</b><small>k01_inspection.xlsx · Sheet2!B7/B9</small></span>
+                      <span class="state state-warn">待核</span>
+                    </button>
+                    <button class="ev-row" type="button" data-ev="E-06" role="listitem">
+                      <span class="ev-id">E-06</span>
+                      <span class="ev-fact"><b>历史案例：夹具定位偏 → 虚焊</b><small>k01_8d_history_2025.pdf · p.3</small></span>
+                      <span class="state state-ok">已核验</span>
+                    </button>
+                  </div>
+
+                  <div class="src-viewer" id="src-viewer" aria-live="polite">
+                    <!-- populated by app.js -->
+                  </div>
+                </div>
+                <p class="tiny">预览版展示 6 条代表性证据；正式版由解析层自动生成定位键并逐条校验（邮件段落 / 表格单元格 / PDF 页 / 图片图区）。</p>
+              </div>
+
+              <!-- PANEL: ROOT CAUSE -->
+              <div class="panel" data-panel="rootcause">
+                <div class="panel-head">
+                  <div><h3>D4 根因分析</h3><p>AI 只给带证据的假设；根因由工程师在 G3 选定并签批</p></div>
+                  <span class="tag">0 条已定根因</span>
+                </div>
+
+                <div class="hyps" id="hyps">
+                  <article class="hyp" data-hyp="H1">
+                    <div class="hyp-top"><span class="hyp-id mono">H1</span><span class="hyp-cat">机</span><span class="hyp-conf">置信：中 · 假设</span></div>
+                    <h4>夹具定位销磨损，导致焊接位置偏移、局部虚焊</h4>
+                    <p class="hyp-support"><b>支持证据</b><button class="ev" type="button" data-ev="E-06"><b>E-06</b> 历史 8D · 夹具定位偏</button><button class="ev" type="button" data-ev="E-05"><b>E-05</b> 巡检电流异常</button></p>
+                    <p class="hyp-gap"><b>证据缺口</b>定位销实测间隙 · 夹具保养记录 · 焊点剥离试验</p>
+                    <div class="hyp-actions"><button class="btn btn-outline btn-xs hyp-pick" type="button" data-pick="H1">选为根因候选</button></div>
+                  </article>
+
+                  <article class="hyp" data-hyp="H2">
+                    <div class="hyp-top"><span class="hyp-id mono">H2</span><span class="hyp-cat">法</span><span class="hyp-conf">置信：中低 · 假设</span></div>
+                    <h4>焊接电流波动，熔核不足</h4>
+                    <p class="hyp-support"><b>支持证据</b><button class="ev" type="button" data-ev="E-05"><b>E-05</b> 巡检电流 2 条异常</button></p>
+                    <p class="hyp-gap"><b>证据缺口</b>焊机编号与电流日志 · 参数窗口定义</p>
+                    <div class="hyp-actions"><button class="btn btn-outline btn-xs hyp-pick" type="button" data-pick="H2">选为根因候选</button></div>
+                  </article>
+
+                  <article class="hyp" data-hyp="H3">
+                    <div class="hyp-top"><span class="hyp-id mono">H3</span><span class="hyp-cat">料</span><span class="hyp-conf">置信：低 · 假设</span></div>
+                    <h4>来料厚度 / 表面状态偏差，焊接不牢</h4>
+                    <p class="hyp-support"><b>支持证据</b><span class="none">暂无直接证据</span></p>
+                    <p class="hyp-gap"><b>证据缺口</b>来料 COA · 厚度抽检 · 供应商变更记录</p>
+                    <div class="hyp-actions"><button class="btn btn-outline btn-xs hyp-pick" type="button" data-pick="H3">选为根因候选</button></div>
+                  </article>
+                </div>
+
+                <div class="why-chain">
+                  <h4>5Why 预演 <span class="tiny">（以所选假设为起点；遇到证据缺口即停止，不编造）</span></h4>
+                  <ol id="why-list">
+                    <li><b>为什么焊缝开裂？</b><span>焊接位置偏移、熔核不足（待验证）</span></li>
+                    <li><b>为什么位置偏移？</b><span>夹具定位销磨损（假设 H1）</span></li>
+                    <li class="why-stop"><b>为什么定位销会磨损？</b><span>证据缺口：需补充保养记录与定位销实测间隙，AI 不继续推断。</span></li>
+                  </ol>
+                </div>
+
+                <div class="g3-bar">
+                  <div class="g3-hint" id="g3-hint">先选择一个根因候选，再由工程师签批；或者选择「证据不足」。</div>
+                  <div class="g3-actions">
+                    <button class="btn btn-outline" type="button" id="btn-insufficient">证据不足，转为补证</button>
+                    <button class="btn btn-signal" type="button" id="btn-g3" disabled>确认根因并签批 G3</button>
+                  </div>
+                </div>
+                <div class="g3-result" id="g3-result" hidden></div>
+
+                <div class="similar">
+                  <h4>相似历史案例 <span class="tiny">（示例召回，Top 2）</span></h4>
+                  <div class="sim-grid">
+                    <div class="sim-card"><b>2025-08 · 某车型后排座椅骨架</b><span>焊缝虚焊 → 根因：夹具定位偏 → 更换定位销 + 点检频次加倍</span><i>相似度 0.82（示例）</i></div>
+                    <div class="sim-card"><b>2025-11 · 靠背骨架焊点强度不足</b><span>电极帽磨损 → 修磨周期缩短 + 电极帽寿命管理</span><i>相似度 0.64（示例）</i></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PANEL: REPORT -->
+              <div class="panel" data-panel="report">
+                <div class="panel-head">
+                  <div><h3>8D 报告预览</h3><p>FACT 角标对应文末《证据索引》；签批前保持 DRAFT 水印</p></div>
+                  <div class="lang-switch" role="tablist" aria-label="报告语言">
+                    <button type="button" class="lang is-active" data-lang="zh">中文</button>
+                    <button type="button" class="lang" data-lang="ko">한국어</button>
+                    <button type="button" class="lang" data-lang="en">EN</button>
+                  </div>
+                </div>
+                <div class="report" id="report">
+                  <div class="report-doc" id="report-body"></div>
+                  <div class="report-side">
+                    <div class="draft-stamp">DRAFT<small>未经 G4 签批 · 示例</small></div>
+                    <h4>证据索引</h4>
+                    <ol class="ev-index">
+                      <li><b>E-01</b> k01_complaint.eml · 正文第 2 段</li>
+                      <li><b>E-02</b> k01_inspection.xlsx · Sheet1!D14</li>
+                      <li><b>E-03</b> k01_photos/photo_2.jpg · 裂纹区</li>
+                      <li><b>E-04</b> k01_photos/photo_3.jpg · 批次标签</li>
+                      <li><b>E-05</b> k01_inspection.xlsx · Sheet2!B7/B9</li>
+                      <li><b>E-06</b> k01_8d_history_2025.pdf · p.3</li>
+                    </ol>
+                    <div class="report-actions">
+                      <button class="btn btn-signal btn-sm" type="button" id="btn-export" disabled>导出 DOCX（正式版启用）</button>
+                      <p class="tiny">正式版导出：中/韩/英 8D + 客户回复邮件草稿 + 证据索引；未完成签批不可导出。</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PANEL: LEDGER -->
+              <div class="panel" data-panel="ledger">
+                <div class="panel-head">
+                  <div><h3>调用账本与评测门槛</h3><p>全部模型调用只走 OpenCSG 网关；每次调用、Token、延迟、成本可审计</p></div>
+                  <span class="tag">示例账本 · 非实测</span>
+                </div>
+                <div class="ledger-stats">
+                  <div><span>调用次数</span><b class="mono">6</b></div>
+                  <div><span>Tokens</span><b class="mono">62k</b></div>
+                  <div><span>估算成本</span><b class="mono">¥1.32</b></div>
+                  <div><span>总耗时</span><b class="mono">51s</b></div>
+                </div>
+                <div class="table-wrap">
+                  <table class="ledger-table">
+                    <thead><tr><th>#</th><th>阶段</th><th>模型角色</th><th>端点</th><th>Tokens</th><th>延迟</th><th>估算</th><th>状态</th></tr></thead>
+                    <tbody>
+                      <tr><td>1</td><td>案件卡抽取</td><td><span class="role">FAST</span></td><td class="mono">/v1/chat/completions</td><td class="mono">9.8k</td><td class="mono">6.2s</td><td class="mono">¥0.12</td><td><span class="state state-ok">成功</span></td></tr>
+                      <tr><td>2</td><td>韩文邮件翻译</td><td><span class="role">FAST</span></td><td class="mono">/v1/chat/completions</td><td class="mono">6.1k</td><td class="mono">4.8s</td><td class="mono">¥0.08</td><td><span class="state state-ok">成功</span></td></tr>
+                      <tr><td>3</td><td>知识库检索 · 向量</td><td><span class="role">EMBED</span></td><td class="mono">/v1/embeddings</td><td class="mono">2.4k</td><td class="mono">1.1s</td><td class="mono">¥0.02</td><td><span class="state state-ok">成功</span></td></tr>
+                      <tr><td>4</td><td>相似案例重排</td><td><span class="role">RERANK</span></td><td class="mono">/v1/rerank</td><td class="mono">3.2k</td><td class="mono">1.6s</td><td class="mono">¥0.03</td><td><span class="state state-ok">成功</span></td></tr>
+                      <tr><td>5</td><td>D4 根因假设与 5Why</td><td><span class="role role-reason">REASON</span></td><td class="mono">/v1/chat/completions</td><td class="mono">22.5k</td><td class="mono">21.4s</td><td class="mono">¥0.71</td><td><span class="state state-ok">成功</span></td></tr>
+                      <tr><td>6</td><td>D1–D8 草稿与韩文回复</td><td><span class="role role-reason">REASON</span></td><td class="mono">/v1/chat/completions</td><td class="mono">18.0k</td><td class="mono">15.9s</td><td class="mono">¥0.36</td><td><span class="state state-ok">成功</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="tiny">上表为界面示例值（与 SPEC Demo 脚本一致），用于展示账本形态；正式版的每行由网关响应实时写入，导出脱敏 CSV，不含 Prompt 原文、客户原文或密钥。</p>
+
+                <h4 class="sub-h">验收门槛（正式版以实测为准）</h4>
+                <div class="thresholds">
+                  <div class="th"><span>字段抽取准确率</span><b class="mono">≥ 95%</b></div>
+                  <div class="th"><span>根因 Top-3 命中</span><b class="mono">≥ 80%</b></div>
+                  <div class="th"><span>安全分级召回</span><b class="mono">100%</b></div>
+                  <div class="th"><span>定稿无证据 FACT</span><b class="mono">0</b></div>
+                  <div class="th"><span>P95 生成耗时</span><b class="mono">≤ 90s</b></div>
+                  <div class="th"><span>单案模型成本</span><b class="mono">≤ ¥2</b></div>
+                </div>
+              </div>
+            </section>
+
+            <aside class="wb-aside" aria-label="校验与签批">
+              <div class="aside-card">
+                <div class="side-label">证据校验</div>
+                <ul class="checks">
+                  <li class="ok"><span>✓</span> 事实必须挂证据</li>
+                  <li class="warn"><span>!</span> 发现 1 处证据冲突（37 vs 42）</li>
+                  <li class="todo" id="check-root"><span>○</span> 根因待工程师确认</li>
+                  <li class="ok"><span>✓</span> 全程版本与审计留痕</li>
+                </ul>
+              </div>
+              <div class="aside-card">
+                <div class="side-label">签批记录</div>
+                <div class="stamps">
+                  <span class="stamp">G1 案件卡 · 已通过</span>
+                  <span class="stamp">G2 围堵 · 已通过</span>
+                  <span class="stamp" id="stamp-g3">G3 根因 · 待签批</span>
+                </div>
+                <p class="tiny">签批只代表人工确认，不替代 IATF 16949 体系与客户审核。</p>
+              </div>
+              <div class="aside-card aside-ledger">
+                <div class="side-label">模型账本（示例）</div>
+                <div class="mini-ledger"><b class="mono">6</b><span>次调用</span><b class="mono">62k</b><span>tokens</span><b class="mono">¥1.32</b><span>估算</span></div>
+                <p class="tiny">全部 AI 环节经 OpenCSG 网关；模型角色由环境变量配置。</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+        <p class="footnote">＊ 点击左侧 D1–D8 或顶部标签切换视图；点击 <span class="ev ev-inline"><b>E-01</b> 邮件 · 第2段</span> 这类角标可查看源文件定位。</p>
+      </div>
+    </section>
+
+    <!-- ============ TRUST ============ -->
+    <section class="section" id="trust">
+      <div class="wrap">
+        <p class="kicker">04 / 不套壳的三道门槛</p>
+        <h2 class="section-title">把「信 AI」变成<em>可评测、可拦截、可算账</em>。</h2>
+        <p class="lead">门槛先写在墙上，再让每一版 Prompt、每一次模型变更都跑回归。未达标就如实写基线，不藏在演示里。</p>
+
+        <div class="trust-grid">
+          <article class="trust-card">
+            <span class="trust-no mono">01</span>
+            <h3>证据护栏</h3>
+            <p>模型输出结构化 Schema + 服务端证据校验中间件：FACT 无可解析证据即拒绝写入定稿或降级为假设；根因字段只能由人经 G3 设置。</p>
+            <ul class="ticks">
+              <li>定稿无证据 FACT <b>= 0</b></li>
+              <li>引用可定位率 <b>= 100%</b></li>
+              <li>安全红线词召回 <b>= 100%</b></li>
+            </ul>
+          </article>
+          <article class="trust-card">
+            <span class="trust-no mono">02</span>
+            <h3>评测台</h3>
+            <p>30 条黄金集覆盖正常、缺数据、冲突、安全、注入、降级六类场景；由质量顾问按真实 8D 标准标注，失败样例保留可查。</p>
+            <ul class="ticks">
+              <li>字段抽取准确率 <b>≥ 95%</b></li>
+              <li>根因 Top-3 命中 <b>≥ 80%</b></li>
+              <li>每版 Prompt / 模型变更必回归</li>
+            </ul>
+          </article>
+          <article class="trust-card">
+            <span class="trust-no mono">03</span>
+            <h3>成本与账本</h3>
+            <p>模型按角色路由：抽取用快模型，根因用推理模型，检索用向量 + 重排；只送相关片段，缓存复用，Token 预算三级护栏。</p>
+            <ul class="ticks">
+              <li>单案模型成本 <b>≤ ¥2</b></li>
+              <li>P95 生成耗时 <b>≤ 90s</b></li>
+              <li>每次调用写账本，可导出脱敏 CSV</li>
+            </ul>
+          </article>
+        </div>
+        <p class="footnote">＊ 以上为验收门槛；实测数据将在 1/3 首轮评测与 1/8 提交材料中如实披露。</p>
+      </div>
+    </section>
+
+    <!-- ============ YANCHENG ============ -->
+    <section class="section section-yancheng" id="yancheng">
+      <div class="wrap">
+        <p class="kicker kicker-light">05 / 为什么是盐城</p>
+        <h2 class="section-title light">在盐城做汽配质量 AI，<br>是地理套利。</h2>
+        <div class="yc-grid">
+          <div class="yc-stat"><b>4</b><span>家整车企业</span></div>
+          <div class="yc-stat"><b>800<sup>+</sup></b><span>家汽车零部件企业</span></div>
+          <div class="yc-stat"><b>30<sup>min</sup></b><span>拜访圈：开车能到目标客户</span></div>
+          <div class="yc-stat"><b>中韩</b><span>产业园：韩语客诉是日常刚需</span></div>
+        </div>
+        <div class="yc-cols">
+          <div>
+            <h3>为什么是现在</h3>
+            <p>多模态模型终于能读懂「照片 + 表格 + 长文档」；OpenCSG 网关把推理、视觉、向量与重排收在一个入口，调用可记账、模型可替换。中小厂买不起 5 人质量部，但买得起一个 AI 副驾驶。</p>
+          </div>
+          <div>
+            <h3>怎么卖到 800 家厂</h3>
+            <p>不直接招 50 个销售。盐城的独立质量顾问、退休质量经理手上有 5–10 家工厂；铁证让一个顾问同时服务十家厂，平台收工厂订阅与顾问分成——这就是 OPC「一人成军」。</p>
+          </div>
+        </div>
+        <p class="footnote footnote-light">＊ 企业数量来源：新华日报 2026-12-05《从电池出海到短剧破圈，盐城经开区构建全域创新生态》。商业模式与定价为待验证假设。</p>
+      </div>
+    </section>
+
+    <!-- ============ ROADMAP ============ -->
+    <section class="section" id="roadmap">
+      <div class="wrap">
+        <p class="kicker">06 / 从 17 天到 180 天</p>
+        <h2 class="section-title">先在 8D 上做到一个厂离不开，<br>再长成质量证据基础设施。</h2>
+        <div class="roadmap">
+          <div class="rm-item"><span class="rm-when mono">现在 → 1/8</span><h3>端到端 Demo 与提交</h3><p>K-01 真实调用跑通；30 条黄金集；10+ 测试记录；3 场访谈与设计伙伴试用；公开 Demo 上线。</p></div>
+          <div class="rm-item"><span class="rm-when mono">30 天</span><h3>3 家试点 · 15 个真实案件</h3><p>3 家设计伙伴各跑 5 个案件；验证单案中位耗时 ≤15 分钟；OPC 社区第 1 期质量顾问工作坊。</p></div>
+          <div class="rm-item"><span class="rm-when mono">90 天</span><h3>10 家试用 · 3 家付费 · 3 位顾问</h3><p>私有化 POC 上线（CSGHub / OpenCSG）；顾问带单占比与续费率入表；只做验证过的功能。</p></div>
+          <div class="rm-item"><span class="rm-when mono">180 天</span><h3>30 家工厂 · 10 位顾问</h3><p>跨厂失效模式库 v1；从 8D 扩展到 APQP / PPAP、客户审核准备与供应商质量。</p></div>
+        </div>
+        <p class="footnote">＊ 30 / 90 / 180 天为计划目标，不是已达成业绩。</p>
+
+        <div class="cta-band">
+          <div>
+            <h3>让每一个像小林一样的质量工程师，<br>都不再独自熬到凌晨三点。</h3>
+            <p>铁证 IronProof · 让一个质量工程师，就是一支质量部。</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-signal" href="#workbench">再看一遍 K-01 工作台</a>
+            <a class="btn btn-outline" href="https://github.com/yigenfeng0707-netizen/ironproof" target="_blank" rel="noopener">GitHub 仓库</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">证</span>
+        <span class="brand-text"><strong>铁证</strong><em>IronProof</em></span>
+      </div>
+      <p class="footer-disclaimer">预览版 v0.1 · 2026-12 开放引力 OPC 先锋挑战赛（盐城站）参赛作品。演示与测试数据均为虚构或经授权脱敏，仅用于产品预览；输出为质量辅助草稿，不替代具备资质人员的审核签批与第三方认证。生成式 AI 用于编码辅助、演示数据合成与文案润色，均经人工审核。当前版本尚未接入实时模型调用，正式版将全部经 OpenCSG 网关并公示调用账本与评测结果。</p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
