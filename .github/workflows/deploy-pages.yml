@@ -1,0 +1,58 @@
+name: Deploy preview to GitHub Pages
+
+# 备用公开演示链接：把 studio/app/static/ 发布为 GitHub Pages
+# （主部署目标仍是魔搭创空间 Docker，见 deploy-modelscope.yml）
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "studio/app/static/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare static site
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp -a studio/app/static/. _site/
+          printf '%s\n' 'User-agent: *' 'Disallow:' > _site/robots.txt
+          test -f _site/index.html
+          test -f _site/app.js
+          test -f _site/styles.css
+          ls -la _site
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
