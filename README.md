@@ -123,10 +123,12 @@
 
 | 项 | 值 |
 |---|---|
-| GitHub 仓库（计划） | `https://github.com/yigenfeng0707-netizen/ironproof`（先私有，提交前可转公开） |
-| 魔搭创空间（计划） | `https://www.modelscope.cn/studios/fengyigen/ironproof`（Docker 类型，公开） |
+| GitHub 仓库（公开） | `https://github.com/yigenfeng0707-netizen/ironproof`（默认分支 `main`；因私有仓库 Actions 被计费拦截，已转为 public） |
+| 魔搭创空间（公开 · 主演示） | `https://www.modelscope.cn/studios/gsym236998/ironproof`（Docker 类型，免费硬件 `platform/2v-cpu-8g-mem`，状态 Running；直连地址 `https://gsym236998-ironproof.ms.show`） |
+| GitHub Pages（备用演示） | `https://yigenfeng0707-netizen.github.io/ironproof/`（仅静态页，不含后端 `/healthz` 等） |
 | 可部署入口 | `studio/`（`Dockerfile` + `app/`：FastAPI + 静态单页） |
-| 自动部署 | `.github/workflows/deploy-modelscope.yml`：push `main` 或手动触发 → 预检/密钥扫描 → 本地冒烟（uvicorn `:7860`）→ 同步 `studio/` 到创空间 Git 仓库 `master` → OpenAPI 触发部署 → 轮询至 `Running` |
+| 自动部署 | `.github/workflows/deploy-modelscope.yml`：push `main`（`studio/**`）或手动触发 → 预检/密钥扫描 → 本地冒烟（uvicorn `:7860`）→ 同步 `studio/` 到创空间 Git 仓库 `master` → OpenAPI 触发部署 → 轮询至 `Running`；`.github/workflows/deploy-pages.yml` 负责发布静态页 |
+| 实测记录（2026-12-24） | Actions run #3 全绿：密钥扫描、编译、FastAPI 冒烟、同步、部署、轮询至 Running 均通过；线上 `GET /healthz` 返回 `{"status":"ok","service":"ironproof-preview","version":"0.1.0"}`，`/` 与 `/static/app.js` 均 200 |
 
 **预览版 v0.1 边界（如实声明）**
 
@@ -135,12 +137,12 @@
 - 未接入：OpenCSG 网关实时模型调用、文件解析、DOCX 导出、数据库；正式版按 `02_冠军产品SPEC_IronProof.md` FR-01~08 实现并公示实测评测结果。
 - 合规：`studio/` 不含任何密钥；模型 Key 仅通过平台环境变量/密钥注入；演示数据均为虚构。
 
-**GitHub 仓库需要配置的 Actions 变量/密钥**
+**GitHub 仓库已配置的 Actions 变量/密钥**
 
 | 名称 | 类型 | 值/说明 |
 |---|---|---|
-| `MODELSCOPE_STUDIO` | Variable | `<魔搭用户名>/<创空间名>`，例如 `fengyigen/ironproof` |
-| `MODELSCOPE_TOKEN` | Secret | 魔搭访问令牌（`https://modelscope.cn/my/myaccesstoken`，需已绑定阿里云并实名） |
+| `MODELSCOPE_STUDIO` | Variable | `gsym236998/ironproof`（魔搭用户名以 `/openapi/v1/users/me` 实测为准） |
+| `MODELSCOPE_TOKEN` | Secret | 魔搭访问令牌（已写入仓库 Secret，值不入库、不回显） |
 
 **本地预览（无 Python/Docker 时的等价检查）**
 
