@@ -30,13 +30,15 @@ jobs:
       - name: Prepare static site
         run: |
           set -euo pipefail
-          mkdir -p _site
-          cp -a studio/app/static/. _site/
+          mkdir -p _site/static
+          cp -a studio/app/static/. _site/static/
+          cp studio/app/static/index.html _site/index.html
           printf '%s\n' 'User-agent: *' 'Disallow:' > _site/robots.txt
           test -f _site/index.html
-          test -f _site/app.js
-          test -f _site/styles.css
-          ls -la _site
+          test -f _site/static/index.html
+          test -f _site/static/app.js
+          test -f _site/static/styles.css
+          ls -la _site _site/static
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
