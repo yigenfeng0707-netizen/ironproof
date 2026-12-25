@@ -405,7 +405,7 @@ class AIService:
                 messages=messages,
                 validate=validate_d4,
                 max_tokens=self.settings.max_tokens_d4,
-                temperature=0.4,
+                temperature=0.3,
                 prompt_version=PROMPT_VERSIONS["d4"],
                 kind="d4",
             )

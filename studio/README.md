@@ -35,7 +35,7 @@
 | `OPENCSG_MODEL_REASONING` | 是 | `deepseek-v4-pro` 或 `deepseek-v4.1-flash-1214`（示例） | REASONING 角色模型 ID；D4 / 8D 使用；与 FAST 互为降级链路 |
 | `OPENCSG_TIMEOUT_S` | 否 | `90` | 单次 HTTP 请求超时（秒）；另有 `+45s` 总时限防止重试拖长 |
 | `OPENCSG_MAX_RETRIES` | 否 | `2` | 针对 429 / 5xx / 408 / 超时 / 网络错误的额外重试次数（1s、3s 退避） |
-| `OPENCSG_D4_MAX_TOKENS` | 否 | `6144` | D4 最大输出 tokens（含推理 tokens；过小会被截断并返回 `truncated`） |
+| `OPENCSG_D4_MAX_TOKENS` | 否 | `10240` | D4 最大输出 tokens（含推理 tokens；过小会被截断并返回 `truncated`。本机 6144 曾成功，但魔搭共享 CPU 线上实测一次输出 8025 tokens 被 6144 截断，故默认提高到 10240 留余量；只按实际 tokens 计费） |
 | `OPENCSG_REPORT_MAX_TOKENS` | 否 | `8192` | 8D 草稿最大输出 tokens（英语/韩语较长，建议 ≥8192） |
 | `OPENCSG_PRICE_INPUT_PER_M` / `OPENCSG_PRICE_OUTPUT_PER_M` | 否 | `2` / `8` | 成本估算价目（元 / 百万 tokens）；页面标注「估算」，非平台账单 |
 | `OPENCSG_RATE_WINDOW_S` / `OPENCSG_RATE_PER_IP` | 否 | `600` / `12` | 每 IP 滑动窗口限流 |

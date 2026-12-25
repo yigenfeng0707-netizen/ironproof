@@ -127,7 +127,7 @@ def load_settings() -> Settings:
         rate_per_ip=_int("OPENCSG_RATE_PER_IP", 12, minimum=1),
         daily_token_budget=_int("OPENCSG_DAILY_TOKEN_BUDGET", 400_000, minimum=10_000),
         daily_call_budget=_int("OPENCSG_DAILY_CALL_BUDGET", 120, minimum=4),
-        max_tokens_d4=_int("OPENCSG_D4_MAX_TOKENS", 6144, minimum=512),
+        max_tokens_d4=_int("OPENCSG_D4_MAX_TOKENS", 10240, minimum=512),
         max_tokens_report=_int("OPENCSG_REPORT_MAX_TOKENS", 8192, minimum=1024),
         service_label=_env("OPENCSG_SERVICE_LABEL", ""),
         deployed_at=_env("DEPLOYED_AT", ""),

@@ -144,7 +144,8 @@
 **模型角色与实测结论（2026-12-25）**
 
 - 角色化环境变量：`OPENCSG_MODEL_FAST`（快速/降级）、`OPENCSG_MODEL_REASONING`（D4 / 8D 深度生成）；模型名只放环境变量，代码不硬编码供应商/模型 ID。
-- 实测 `deepseek-v4-pro` 做 D4 时推理输出过长（>8k completion tokens、单次 >110s），默认 90s 超时下不可用；当前演示环境两角色均配置 `deepseek-v4.1-flash-1214`（仍互为降级角色），`OPENCSG_D4_MAX_TOKENS=6144`、`OPENCSG_REPORT_MAX_TOKENS=8192`（英语/韩语 8D 在 6144 时曾被截断，8192 成功）。
+- 实测 `deepseek-v4-pro` 做 D4 时推理输出过长（>8k completion tokens、单次 >110s），默认 90s 超时下不可用；当前演示环境两角色均配置 `deepseek-v4.1-flash-1214`（仍互为降级角色）。
+- `OPENCSG_D4_MAX_TOKENS` 默认 `10240`、`OPENCSG_REPORT_MAX_TOKENS` 默认 `8192`。原因：flash 的推理 tokens 计入 completion；英语/韩语 8D 在 6144 时被截断，8192 成功；D4 本机 6144 成功（6,077 tokens），但线上实测一次输出达 8,025 tokens（推理 5,480）被 6144 截断（返回 `502 truncated`，usage 仍入账），故 D4 预算提高到 10240 留余量（只按实际 tokens 计费）。
 - **本机直连 OpenCSG 网关实测（Windows + Python 3.11，`deepseek-v4.1-flash-1214`）**：
 
 | 场景 | HTTP | 耗时 | Tokens（输入 / 输出，含推理） | 估算成本 | 结果 |
