@@ -374,6 +374,16 @@ def validate_report(
     if dropped_refs:
         notes.append("已剔除无效证据引用 %d 处" % dropped_refs)
     fallback_title, fallback_subtitle = REPORT_TITLES[lang]
+    hypothesis_statements: Dict[str, str] = {}
+    raw_hs = raw.get("hypothesis_statements")
+    if isinstance(raw_hs, dict):
+        for hid, val in raw_hs.items():
+            key = clean_text(hid, 4).upper()
+            if not re.fullmatch(r"H[1-9]", key) or key in hypothesis_statements:
+                continue
+            localized = clean_text(val, 240)
+            if localized:
+                hypothesis_statements[key] = localized
     clean = {
         "lang": lang,
         "title": clean_text(raw.get("title"), 120) or fallback_title,
@@ -384,6 +394,8 @@ def validate_report(
         "validation_notes": notes,
         "stage": "8D",
     }
+    if hypothesis_statements:
+        clean["hypothesis_statements"] = hypothesis_statements
     return clean, notes
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import sys
 import unittest
 import zipfile
@@ -16,6 +17,7 @@ from app.ai import AIError, AIService
 from app.case_data import FALLBACK_HYPOTHESES
 from app.config import Settings
 from app.gateway import GatewayResult
+from app.docx_export import build_report_docx
 from app.ledger import Ledger
 from app.validators import PENDING_D4_TEXT, validate_report
 
@@ -180,6 +182,36 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(a, b)
         self.assertEqual(f1, f2)
         self.assertEqual(gw.calls, calls_before)
+
+    def test_localized_hypothesis_statements(self) -> None:
+        """非中文 8D 附录 B 不得残留未翻译中文假设原文；模型本地化字段必须生效。"""
+        for lang, marker, localized in (
+            ("ko", "부록 B", "H1 · 지그 위치결정 핀 마모로 용접 위치 이탈"),
+            ("en", "Appendix B", "H1 · Locating pin wear causing weld position shift"),
+        ):
+            with self.subTest(lang=lang):
+                raw = _raw_report(lang, confirm=True)
+                clean, _ = validate_report(raw, lang=lang, g3_signed=True, picked_id="H1",
+                                           hypotheses=FALLBACK_HYPOTHESES)
+                gate = {"g3_signed": True, "picked": "H1", "d4_id": None}
+                ai = {"model": "fake-model", "role": "REASONING", "total_tokens": 300,
+                      "prompt_tokens": 100, "completion_tokens": 200, "reasoning_tokens": 50,
+                      "latency_ms": 1000, "cost_est_cny": 0.0018}
+                text = _docx_text(build_report_docx(clean, gate=gate, ai=ai, hypotheses=FALLBACK_HYPOTHESES,
+                                                    report_id="abcdef123456", generated_at="2026-12-25T10:00:00+00:00"))
+                idx = text.find(marker)
+                self.assertGreater(idx, 0)
+                self.assertIsNone(
+                    re.search(r"[\u4e00-\u9fff]", text[idx:].replace("铁证", "")),
+                    text[idx:idx + 500],
+                )
+                clean2, _ = validate_report({**raw, "hypothesis_statements": {"H1": localized}},
+                                            lang=lang, g3_signed=True, picked_id="H1",
+                                            hypotheses=FALLBACK_HYPOTHESES)
+                self.assertEqual(clean2.get("hypothesis_statements", {}).get("H1"), localized)
+                text2 = _docx_text(build_report_docx(clean2, gate=gate, ai=ai, hypotheses=FALLBACK_HYPOTHESES,
+                                                     report_id="abcdef123456", generated_at="2026-12-25T10:00:00+00:00"))
+                self.assertIn(localized, text2)
 
     def test_validator_rejects_root_cause_confirmation_before_g3(self) -> None:
         for lang in ("zh", "ko", "en"):

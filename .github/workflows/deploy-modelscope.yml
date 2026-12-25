@@ -99,7 +99,7 @@ jobs:
           grep -q '"stage":"preview"' /tmp/meta.json
           grep -q '"mode":"offline"' /tmp/meta.json
           grep -q 'd4_hypotheses.v1' /tmp/meta.json
-          grep -q 'report_8d.v1' /tmp/meta.json
+          grep -q 'report_8d.v2' /tmp/meta.json
           curl -fsS 'http://127.0.0.1:7860/api/ledger?limit=5' | grep -q '"mode":"offline"'
           # 冒烟环境无 OPENCSG_API_KEY：AI 接口必须安全拒绝（503 not_configured），不得 500
           code=$(curl -s -o /tmp/d4.json -w '%{http_code}' -X POST http://127.0.0.1:7860/api/ai/d4)

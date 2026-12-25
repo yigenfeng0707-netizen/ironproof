@@ -17,7 +17,7 @@
 - **8D DRAFT DOCX 导出（v0.3.0 新增，纯标准库生成，不依赖第三方包、不产生模型调用）**：
   - `POST /api/ai/report` 将服务端已校验草稿保存为快照并返回 `report_id`；`GET /api/reports/{report_id}/docx` 从该快照渲染下载。
   - **门禁**：未经 G3 有效签批（或所选假设不在服务端快照中）返回 `409 g3_not_signed`；未知/过期 `report_id` 返回 `404 report_not_found`（进程内保留最近 32 份快照）。
-  - **文档内容**：D1–D8 正文与 `[E-xx]` 证据角标 → 附录 A 证据索引（文件/定位/摘录）→ 附录 B 根因假设与 G3 演示签批记录 → 附录 C 声明与合规；元信息表含模型、tokens、耗时、估算成本与 `report_id`。
+  - **文档内容**：D1–D8 正文与 `[E-xx]` 证据角标 → 附录 A 证据索引（文件/定位/摘录）→ 附录 B 根因假设与 G3 演示签批记录 → 附录 C 声明与合规；元信息表含模型、tokens、耗时、估算成本与 `report_id`。非中文报告通过 `report.hypothesis_statements`（模型按目标语言重述）与内置 fallback 韩/英译文本地化假设陈述、类别与验证方式，页眉/页脚也按语言本地化，避免未翻译中文残留。
   - **防误用**：每页页眉红色 `DRAFT · 未完成 G4 签批` 与斜向 DRAFT 水印、页脚虚构演示声明与页码；按语言设置中/韩/英字体（Microsoft YaHei / Malgun Gothic / Calibri），不含 API Key、Prompt 或内部路径。
 - **服务端确定性校验（不信任模型输出）**：
   - 只接受合法 JSON 对象，解析/校验失败自动带错误原因修复重试 1 次，仍失败返回 `502 output_invalid`，不保存任何结果；
@@ -57,7 +57,7 @@
 |---|---|---|
 | GET | `/`、`/static/*`、`/favicon.ico` | 单页应用（全部相对路径，兼容子路径托管） |
 | GET | `/healthz` | `{"status":"ok","service":"ironproof-preview","version":"0.3.0"}` |
-| GET | `/api/meta` | 版本、`ai.mode=live|offline`、角色模型名（不含 Key）、限流/预算、Prompt 版本、`model_check`、`d4_snapshots` / `report_snapshots` |
+| GET | `/api/meta` | 版本、`ai.mode=live|offline`、角色模型名（不含 Key）、限流/预算、Prompt 版本（`d4_hypotheses.v1` / `report_8d.v2`）、`model_check`、`d4_snapshots` / `report_snapshots` |
 | POST | `/api/ai/d4` | 实时生成 D4 假设；返回 `d4_id`、`d4`（已校验）、`ai` 调用块、`ledger` 汇总 |
 | POST | `/api/ai/report` | 请求体 `{"lang":"zh|ko|en","g3_signed":bool,"picked":"H1"|null,"d4_id":"..."|null}`；返回 `report_id`、`report`、`gate`、`export`、`ai`、`ledger` |
 | GET | `/api/reports/{report_id}/docx` | 导出经 G3 有效签批的 8D DRAFT DOCX（附件，`8D_K-01_{lang}_v1_{YYYYMMDD}.docx`；未签批 409、未知快照 404） |
@@ -96,7 +96,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 7860
 
 - 说明：以上为**本机（Windows + Python 3.11）直连 OpenCSG 网关**的实测；魔搭创空间线上实测见仓库根 `README.md` 第七节。
 - **v0.3.0 DOCX 离线验证（不消耗模型调用）**：
-  - `python -m unittest discover -s studio/tests -v`：6 项 PASS（中/韩/英签批导出包结构、字体与 DRAFT 水印、证据索引与签批记录、未签批/无效签批 409、未知快照 404、LRU 32 上限与导出确定性、D4 确认措辞门禁）。
+  - `python -m unittest discover -s studio/tests -v`：7 项 PASS（中/韩/英签批导出包结构、字体与 DRAFT 水印、证据索引与签批记录、附录 B 非中文假设/类别/验证方式无未翻译中文残留及本地化字段生效、未签批/无效签批 409、未知快照 404、LRU 32 上限与导出确定性、D4 确认措辞门禁）。
   - 本地 HTTP 集成（伪造网关，无 Key）：`/api/meta` 0.3.0、未签批 409 `g3_not_signed`、中/韩/英签批 200 附件（`8D_K-01_{lang}_v1_YYYYMMDD.docx`）、错误 `picked` 409、非法 ID 404、输入 422、脱敏检查全部通过；导出不调用模型、不入账本。
   - **Microsoft Word 16.0 COM 实开验证**：中/韩/英签批稿与中文未签批渲染均 4 页正常打开（无修复提示），导出 PDF 后逐页视觉核对——页眉红色 `DRAFT · 未完成 G4 签批`、斜向 DRAFT 水印、D1–D8 与 `[E-xx]` 角标、附录 A 证据索引、附录 B 假设与签批记录、附录 C 声明、页码均正常；韩文 `Malgun Gothic` 与中文 `Microsoft YaHei` 无乱码、无 `{{placeholder}}`。
 - 服务端校验/门禁/限流/预算/网关重试与降级/离线模式的自动化单测全部通过（不消耗模型调用）。

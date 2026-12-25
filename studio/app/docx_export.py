@@ -111,7 +111,7 @@ L = {
             "비용은 설정된 단가 기준 추정치이며 OpenCSG 플랫폼 청구서가 아닙니다. 비식별 호출 내역은 페이지의 호출 원장과 CSV 내보내기에서 확인할 수 있습니다.",
         ],
         "page": ("페이지 ", ""),
-        "footer_left": "IronProof 铁证 · 가상 데모 K-01 · 품질 엔지니어 검토용 초안",
+        "footer_left": "IronProof · 가상 데모 K-01 · 품질 엔지니어 검토용 초안",
     },
     "en": {
         "draft": "DRAFT · Draft for Quality Engineer review · Not yet G4-approved",
@@ -154,6 +154,84 @@ L = {
 }
 
 EVIDENCE_EXCERPT_LIMIT = 150
+
+# 无 D4 在线快照（fallback 假设集）时的中/韩/英本地化陈述；模型生成的假设由 report.hypothesis_statements 本地化
+FALLBACK_I18N = {
+    "ko": {
+        "H1": "지그 위치결정 핀 마모로 용접 위치가 어긋나 국부적 가용접이 발생",
+        "H2": "용접 전류가 순간적으로 하한 미달로 너겟 부족·용접 균열이 발생",
+        "H3": "입고 재료 두께 또는 표면 상태 편차로 용접 불량이 발생",
+    },
+    "en": {
+        "H1": "Locating pin wear on the welding fixture shifts weld position and causes local cold weld",
+        "H2": "Welding current momentarily drops below the lower limit, reducing nugget size and causing cracks",
+        "H3": "Incoming material thickness or surface condition deviation weakens the weld",
+    },
+}
+_LOCALIZATION_NOTE = {
+    "ko": "(D4 본문 참조 · 가설 원문의 번역 검토 필요)",
+    "en": "(see D4 body · hypothesis statement requires localization review)",
+}
+_VERIFICATION_NOTE = {
+    "ko": "(D4 본문의 검증 계획 참조)",
+    "en": "(see verification plan in D4 body)",
+}
+CATEGORY_I18N = {
+    "zh": {"机": "机", "法": "法", "料": "料", "人": "人", "环": "环", "测": "测", "其他": "其他"},
+    "ko": {"机": "기계", "法": "방법", "料": "자재", "人": "사람", "环": "환경", "测": "측정", "其他": "기타"},
+    "en": {"机": "Machine", "法": "Method", "料": "Material", "人": "Man", "环": "Milieu", "测": "Measurement", "其他": "Other"},
+}
+FALLBACK_VERIFICATION_I18N = {
+    "ko": {
+        "H1": "위치결정핀 간극 측정 및 지그 보전 기록 확인; 교체 후 3연속 로트 박리 시험",
+        "H2": "용접기 번호가 포함된 전류 로그 및 파라미터 윈도우 정의 확보 후 2건 저전류 기록 대조",
+        "H3": "입고 COA, 두께 검사 및 공급업체 변경 이력 확보 후 재평가",
+    },
+    "en": {
+        "H1": "Measure locating-pin clearance and review jig maintenance records; run peel tests on 3 consecutive lots after replacement",
+        "H2": "Obtain machine-ID current logs and parameter-window definition, then review the two low-current records",
+        "H3": "Retrieve incoming COA, thickness sampling and supplier change records before reassessment",
+    },
+}
+_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+
+
+def _hyp_statement(
+    hyp: Dict[str, Any],
+    lang: str,
+    report: Dict[str, Any],
+    gate: Dict[str, Any],
+) -> str:
+    """按目标语言选择假设陈述；避免中/韩/英报告附录出现未翻译的中文假设原文。"""
+    hid = str(hyp.get("id") or "")
+    raw = str(hyp.get("statement") or "")
+    localized = (report.get("hypothesis_statements") or {}).get(hid)
+    if isinstance(localized, str) and localized.strip():
+        return localized.strip()
+    if lang == "zh":
+        return raw
+    if gate.get("d4_id") is None and hid in FALLBACK_I18N.get(lang, {}):
+        return FALLBACK_I18N[lang][hid]
+    if _CJK_RE.search(raw):
+        return _LOCALIZATION_NOTE.get(lang, "(see D4 body)")
+    return raw
+
+
+def _hyp_category(hyp: Dict[str, Any], lang: str) -> str:
+    raw = str(hyp.get("category") or "")
+    return CATEGORY_I18N.get(lang, CATEGORY_I18N["zh"]).get(
+        raw, raw if not _CJK_RE.search(raw) else CATEGORY_I18N[lang]["其他"]
+    )
+
+
+def _hyp_verification(hyp: Dict[str, Any], lang: str, gate: Dict[str, Any]) -> str:
+    raw = str(hyp.get("verification") or "—")
+    if lang == "zh" or not _CJK_RE.search(raw):
+        return raw
+    hid = str(hyp.get("id") or "")
+    if gate.get("d4_id") is None and hid in FALLBACK_VERIFICATION_I18N.get(lang, {}):
+        return FALLBACK_VERIFICATION_I18N[lang][hid]
+    return _VERIFICATION_NOTE.get(lang, "(see D4 body)")
 
 
 # --------------------------------------------------------------------------- 基础工具
@@ -395,7 +473,19 @@ def _watermark_pict() -> str:
     )
 
 
-def _header_xml(font: Dict[str, str]) -> str:
+_HEADER_DRAFT = {
+    "zh": "DRAFT · 草稿 · 未完成 G4 签批",
+    "ko": "DRAFT · 초안 · G4 최종 승인 미완료",
+    "en": "DRAFT · Draft · Not yet G4-approved",
+}
+_HEADER_LEFT = {
+    "zh": "IronProof 铁证 · 8D DRAFT · K-01（虚构演示 / fictional demo）",
+    "ko": "IronProof · 8D DRAFT · K-01 (가상 데모 / fictional demo)",
+    "en": "IronProof · 8D DRAFT · K-01 (fictional demo)",
+}
+
+
+def _header_xml(font: Dict[str, str], lang: str) -> str:
     return (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
@@ -407,10 +497,10 @@ def _header_xml(font: Dict[str, str]) -> str:
         '<w:tabs><w:tab w:val="right" w:pos="9026"/></w:tabs>'
         '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>'
         "<w:r><w:rPr><w:color w:val=\"6B7280\"/><w:sz w:val=\"16\"/><w:szCs w:val=\"16\"/></w:rPr>"
-        '<w:t xml:space="preserve">IronProof 铁证 · 8D DRAFT · K-01（虚构演示 / fictional demo）</w:t></w:r>'
+        '<w:t xml:space="preserve">' + _esc(_HEADER_LEFT.get(lang, _HEADER_LEFT["zh"])) + "</w:t></w:r>"
         "<w:r><w:tab/></w:r>"
         "<w:r><w:rPr><w:b/><w:color w:val=\"B91C1C\"/><w:sz w:val=\"16\"/><w:szCs w:val=\"16\"/></w:rPr>"
-        '<w:t xml:space="preserve">DRAFT · 草稿 · 未完成 G4 签批</w:t></w:r>'
+        '<w:t xml:space="preserve">' + _esc(_HEADER_DRAFT.get(lang, _HEADER_DRAFT["zh"])) + "</w:t></w:r>"
         "</w:p></w:hdr>"
     )
 
@@ -490,7 +580,7 @@ def _document_xml(
     if signed and picked:
         if selected is not None:
             support = "、".join(selected.get("support_evidence_ids") or []) or "无"
-            meta_pairs.append((t["rows"]["picked"], t["picked_value"] % (picked, selected.get("statement", ""), support)))
+            meta_pairs.append((t["rows"]["picked"], t["picked_value"] % (picked, _hyp_statement(selected, lang, report, gate), support)))
         else:
             meta_pairs.append((t["rows"]["picked"], str(picked)))
     meta_pairs.append(
@@ -610,17 +700,17 @@ def _document_xml(
         hid = str(hyp.get("id") or "")
         is_picked = signed and hid == picked
         fill = "EAF6EE" if is_picked else None
-        statement = str(hyp.get("statement") or "")
+        statement = _hyp_statement(hyp, lang, report, gate)
         if is_picked:
             statement = statement + "\n" + t["picked_mark"]
         hyp_rows.append(
             [
                 {"text": hid, "bold": True, "color": "0B5CAD", "size": 17, "fill": fill},
-                {"text": str(hyp.get("category") or ""), "size": 17, "fill": fill},
+                {"text": _hyp_category(hyp, lang), "size": 17, "fill": fill},
                 {"text": statement, "bold": is_picked, "size": 17, "fill": fill},
                 {"text": CONF_LABEL[lang].get(str(hyp.get("confidence") or ""), str(hyp.get("confidence") or "-")), "size": 17, "fill": fill},
                 {"text": "、".join(hyp.get("support_evidence_ids") or []) or "—", "size": 17, "fill": fill},
-                {"text": str(hyp.get("verification") or "—"), "size": 17, "fill": fill},
+                {"text": _hyp_verification(hyp, lang, gate), "size": 17, "fill": fill},
             ]
         )
     body.append(_table([650, 700, 2600, 750, 1350, 2976], hyp_rows, header_rows=1))
@@ -751,7 +841,7 @@ def build_report_docx(
         ("word/document.xml", _document_xml(report, gate=gate, ai=ai, hypotheses=hypotheses, report_id=report_id, generated_at=generated_at)),
         ("word/styles.xml", _styles_xml(font)),
         ("word/settings.xml", _settings_xml()),
-        ("word/header1.xml", _header_xml(font)),
+        ("word/header1.xml", _header_xml(font, lang)),
         ("word/footer1.xml", _footer_xml(font, lang)),
         ("word/_rels/document.xml.rels", DOCUMENT_RELS),
     ]

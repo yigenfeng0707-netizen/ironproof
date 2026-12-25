@@ -136,8 +136,8 @@
 
 - **服务端快照**：`POST /api/ai/report` 在确定性校验后保存快照（最近 32 份），返回 `report_id` 与 `export` 状态；页面按当前语言、当前快照展示导出按钮，切换语言或重新选择候选/重生成 D4 即作废旧草稿并禁用导出。
 - **接口**：`GET /api/reports/{report_id}/docx` 下载 `8D_K-01_{lang}_v1_{YYYYMMDD}.docx`（附件，`Cache-Control: no-store`）。仅当服务端 `report.g3_signed` 与 `gate.g3_signed` 同时为真才允许导出；未经 G3 签批返回 `409 g3_not_signed`，未知/过期快照返回 `404 report_not_found`。导出不调用模型、不写账本。
-- **文档结构**：标题与 DRAFT 警示条 → 文件信息表（案件/语言/G3 门禁/选定根因/模型调用与 `report_id`/虚构声明）→ D1–D8 正文与 `[E-xx]` 证据角标 → 附录 A 证据索引（6 条证据的文件、定位键与摘录）→ 附录 B 根因假设与 G3 演示签批记录 → 附录 C 声明与合规。每页页眉红色 `DRAFT · 未完成 G4 签批` + 斜向 DRAFT 水印、页脚虚构演示声明与页码；中/韩/英分别设置 `Microsoft YaHei` / `Malgun Gothic` / `Calibri` 字体。不含 Key、Prompt 或内部路径。
-- **验证**：`studio/tests/test_export.py` 6 项单测 PASS；本地 HTTP 集成（伪造网关）与 Microsoft Word 16.0 COM 实开（中/韩/英签批稿 + 中文未签批渲染，4 页、PDF 逐页视觉核对）全部通过；详见 `studio/README.md`。
+- **文档结构**：标题与 DRAFT 警示条 → 文件信息表（案件/语言/G3 门禁/选定根因/模型调用与 `report_id`/虚构声明）→ D1–D8 正文与 `[E-xx]` 证据角标 → 附录 A 证据索引（6 条证据的文件、定位键与摘录）→ 附录 B 根因假设与 G3 演示签批记录 → 附录 C 声明与合规。每页页眉红色 `DRAFT · 未完成 G4 签批` + 斜向 DRAFT 水印、页脚虚构演示声明与页码；中/韩/英分别设置 `Microsoft YaHei` / `Malgun Gothic` / `Calibri` 字体。非中文报告对假设陈述/类别/验证方式与页眉页脚做目标语言本地化（Prompt `report_8d.v2` 要求模型在 `hypothesis_statements` 中用目标语言重述各假设；无 D4 快照时采用内置韩/英译文；动态 D4 且缺本地化时标「见 D4 正文」，不残留未翻译中文假设）。不含 Key、Prompt 或内部路径。
+- **验证**：`studio/tests/test_export.py` 7 项单测 PASS；本地 HTTP 集成（伪造网关）与 Microsoft Word 16.0 COM 实开（中/韩/英签批稿 + 中文未签批渲染，4–5 页、PDF 逐页视觉核对）全部通过；详见 `studio/README.md`。
 
 **v0.2.0 新增：在线 AI 实时调用 OpenCSG 网关**
 
