@@ -129,7 +129,7 @@
 | 可部署入口 | `studio/`（`Dockerfile` + `app/`：FastAPI + 单页前端 + 在线 AI 服务端模块） |
 | 自动部署 | `.github/workflows/deploy-modelscope.yml`：push `main`（`studio/**`）或手动触发 → 密钥扫描 + `compileall` → 本地冒烟（离线模式启动 uvicorn `:7860`，断言 `0.2.0`/`offline`/`/api/ledger`/AI 接口安全返回 `503 not_configured`）→ 同步 `studio/` 到创空间 Git 仓库 `master` → OpenAPI 触发部署 → 轮询至 `Running`；`.github/workflows/deploy-pages.yml` 负责发布静态页 |
 | 线上实测记录（v0.1，2026-12-24） | Actions run #3 全绿；线上 `/healthz` 返回 `{"status":"ok","service":"ironproof-preview","version":"0.1.0"}` |
-| 线上实测记录（v0.2.0） | 见本节末尾「v0.2.0 上线回填」 |
+| 线上实测记录（v0.2.0） | Actions `a61e27d`（run `#51709433722`）与 `5273222`（run `#51710303706`）全绿；线上 `/api/meta` 返回 `version=0.2.0`、`ai.mode=live`、`model_check.state=ok`；线上真实 D4 + 8D 中/韩/英 + 账本 + CSV + 浏览器 E2E 全部通过（详见下方回填） |
 
 **v0.2.0 新增：在线 AI 实时调用 OpenCSG 网关**
 
@@ -175,9 +175,26 @@
 | `MODELSCOPE_STUDIO` | Variable | `gsym236998/ironproof`（魔搭用户名以 `/openapi/v1/users/me` 实测为准） |
 | `MODELSCOPE_TOKEN` | Secret | 魔搭访问令牌（已写入仓库 Secret，值不入库、不回显） |
 
-**v0.2.0 线上回填（待部署后更新）**
+**v0.2.0 线上实测回填（2026-12-25 UTC，魔搭创空间 · 直连 `https://gsym236998-ironproof.ms.show`）**
 
-- 部署后在此回填：Actions run 编号与结果、线上 `/api/meta`（`version=0.2.0`、`ai.mode=live`、`model_check`）、线上真实 D4 / 8D（中/韩/英）耗时与 tokens、账本汇总、Pages 离线降级确认。
+- **部署**：`a61e27d` 推送 → Deploy Actions run `#51709433722`、Pages run `#51709433701` 均全绿；`5273222`（D4 预算 10240）→ Deploy run `#51710303706` 全绿。创空间状态 `Running`；环境变量经 `/secrets`（`OPENCSG_API_KEY`）与 `/variables`（`OPENCSG_BASE_URL`、`OPENCSG_MODEL_FAST`、`OPENCSG_MODEL_REASONING`、`OPENCSG_SERVICE_LABEL`、`OPENCSG_D4_MAX_TOKENS=10240`）注入，重部署后生效。
+- **`/api/meta`（线上）**：`version=0.2.0`、`stage=preview`、`mode=live`、`ai.mode=live`、`service="OpenCSG 网关实时调用"`、`model_check={state:ok, available_count:24}`、`limits: per_ip=12 / window_s=600 / daily_token_budget=400000 / daily_call_budget=120 / d4_max_tokens=10240 / report_max_tokens=8192`；响应不含任何 Key 字段。
+- **首次线上 D4 截断与处置（如实记录）**：首次部署（`D4 max_tokens=6144`）时，`POST /api/ai/d4` 返回 `502 truncated`：模型输出 8,025 tokens（推理 5,480）超过 6144 被网关截断，耗时 35.5s；账本按设计记入该失败尝试（`status=error, error_code=truncated`，tokens 与估算成本 ¥0.0529 照常入账，未保存任何结果）。随后将 `OPENCSG_D4_MAX_TOKENS` 默认值与线上变量调为 `10240`、D4 采样温度 0.4→0.3 并重新部署；复测通过。
+- **线上 API 全流程（修复后，5 次调用全部 200，均带 `d4_id=169d501cb594` 走服务端快照）**：
+
+| 场景 | HTTP | 耗时（客户端 / 服务端） | Tokens（输入 / 输出，含推理） | 估算成本 | 校验结果 |
+|---|---|---|---|---|---|
+| D4 假设 + 5Why | 200 | 27.3s / 26.6s | 6,487（1,881 / 4,606，推理 2,177） | ¥0.04061 | 4 条假设（H1–H4，含 1 条无证据降为低置信），`root_cause=proposed` |
+| 8D 中文（未签批，`d4_id`） | 200 | 23.5s / 22.8s | 6,788（2,921 / 3,867，推理 2,333） | ¥0.036778 | D1–D8 八节；`hypotheses_source=live_d4`；D4 强制为 `pending_gate` 待签批文本 |
+| 8D 中文（G3 签批 H2，`d4_id`） | 200 | 23.2s / 22.5s | 6,593（2,908 / 3,685，推理 2,148） | ¥0.035296 | D4 `signed`，写入 H2 + 签批后缀，证据 `E-03/E-05/E-06` |
+| 8D 韩语（G3 签批 H2，`d4_id`） | 200 | 34.2s / 33.5s | 8,225（2,917 / 5,308，推理 3,402） | ¥0.048298 | 8 节完整韩语，D4 `signed` 选 H2 |
+| 8D 英语（G3 签批 H2，`d4_id`） | 200 | 33.2s / 32.6s | 7,680（2,906 / 4,774，推理 2,725） | ¥0.044004 | 8 节完整英语，D4 `signed` 选 H2 |
+| 合计 | — | 平均服务端 27.6s | 35,773 | ¥0.204986 | 账本 5 条（`mode=live`）；CSV 200、UTF-8 BOM、表头 24 列、5 行、`Content-Disposition: attachment`，不含 Key / Prompt / 证据原文 |
+
+- **线上浏览器 E2E**（无头 Edge 通过魔搭创空间页面进入应用 iframe，2026-12-25 02:41 UTC）：在线横幅「在线 AI 版 v0.2.0」→ 点击生成 D4（23.0s，5.7k tokens，¥0.0347，4 条动态假设、5Why 止于证据缺口）→ 选 H1 并 G3 签批 → 中文 8D（22.3s，6.6k tokens，D4 显示「G3 已签批（演示）」并选 H1）→ 韩语 8D（38.6s，8.9k tokens，8 节）→ 切回中文显示已生成草稿 → 账本 8 条（今日 8 / 120 次、56.9k / 400.0k tokens、失败 0、平均 27.7s、¥0.3295），CSV 可点；全程无 console error。
+- **浏览器访问说明**：用浏览器直接打开 `https://gsym236998-ironproof.ms.show` 会被魔搭跳到创空间页面 `https://www.modelscope.cn/studios/gsym236998/ironproof`（应用在 iframe 中正常运行）；接口/脚本直接访问 `ms.show` 则返回应用本身（非浏览器 UA 可能被 WAF 拦截，脚本请带常规 User-Agent）。**给评委的演示链接请用创空间页面地址**。
+- **GitHub Pages 离线降级（线上实测）**：`https://yigenfeng0707-netizen.github.io/ironproof/` 返回 200；浏览器加载后横幅为 `静态演示 v0.2 · K-01 虚构数据`（`is-offline`），`#btn-ai-d4` / `#btn-ai-report` / 账本刷新 / CSV 链接均禁用，显示内置 3 条示例假设、静态 8D 示例与 6 条示例账本，无 console error。
+- 截至实测时，线上账本为本次部署以来的 8 次调用（56.9k tokens、¥0.3295）；账本为进程内存态，重新部署会清零，成本为按配置价目的估算，非平台账单。
 
 **本地预览（无 Python/Docker 时的等价检查）**
 
