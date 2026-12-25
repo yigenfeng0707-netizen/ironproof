@@ -108,7 +108,7 @@ class OpenCSGGateway:
             headers={
                 "Authorization": "Bearer " + self.settings.api_key,
                 "Accept": "application/json",
-                "User-Agent": "ironproof-studio/0.2",
+                "User-Agent": "ironproof-studio/0.3",
             },
             method="GET",
         )
@@ -218,7 +218,7 @@ class OpenCSGGateway:
                             "Authorization": "Bearer " + self.settings.api_key,
                             "Content-Type": "application/json",
                             "Accept": "application/json",
-                            "User-Agent": "ironproof-studio/0.2",
+                            "User-Agent": "ironproof-studio/0.3",
                         },
                     )
                     with urllib.request.urlopen(req, timeout=min(timeout, remaining)) as resp:

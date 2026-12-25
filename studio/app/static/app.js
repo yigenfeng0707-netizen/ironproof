@@ -1,9 +1,10 @@
-/* 铁证 IronProof · Online AI Preview v0.2 — 前端交互（无依赖）
+/* 铁证 IronProof · Online AI Preview v0.3 — 前端交互（无依赖）
  *
  * 模式：
  *  - 在线 AI 版（/api/meta 的 ai.mode=live）：调用 /api/ai/d4、/api/ai/report 经 OpenCSG 网关实时生成，
- *    读取 /api/ledger 展示实时账本；所有模型文本先经 esc() 转义再渲染。
- *  - 静态示例（GitHub Pages 等无后端环境）：自动降级，禁用 AI 按钮，仅展示内置虚构示例。
+ *    读取 /api/ledger 展示实时账本；经 G3 签批的 8D 草稿可导出 DRAFT DOCX
+ *    （/api/reports/{report_id}/docx）；所有模型文本先经 esc() 转义再渲染。
+ *  - 静态示例（GitHub Pages 等无后端环境）：自动降级，禁用 AI 按钮与导出，仅展示内置虚构示例。
  */
 (function () {
   'use strict';
@@ -61,7 +62,7 @@
     picked: null,
     g3Signed: false,
     g3Gap: false,
-    reports: {},            // lang -> { report, ai, gate, generatedAt }
+    reports: {},            // lang -> { report, ai, gate, reportId, exportUrl, generatedAt }
     reportLang: 'zh',
     reportNotice: null      // { text, tone }
   };
@@ -289,6 +290,8 @@
 
   var btnAiD4 = $('#btn-ai-d4');
   var btnAiReport = $('#btn-ai-report');
+  var btnExport = $('#btn-export');
+  var exportHint = $('#export-hint');
   var btnLedgerRefresh = $('#btn-ledger-refresh');
   var linkLedgerCsv = $('#link-ledger-csv');
 
@@ -702,6 +705,7 @@
     renderReportNotes(entry);
     syncReportMeta();
     syncReportButtonLabel();
+    syncExportButton();
 
     if (state.reportNotice) {
       setReportStatus(state.reportNotice.text, state.reportNotice.tone || 'warn');
@@ -709,7 +713,8 @@
       var gate = entry.gate || {};
       setReportStatus(
         '已生成 ' + (LANG_NAMES[lang] || lang) + ' AI 草稿（' + fmtTime(entry.generatedAt) + '）· ' +
-        (gate.g3_signed ? 'D4 按 G3 签批记录生成' : 'D4 保持「根因未确认」') +
+        (gate.g3_signed ? 'D4 按 G3 签批记录生成，可导出 DRAFT DOCX' : 'D4 保持「根因未确认」，未签批不可导出 DOCX') +
+        (entry.reportId ? ' · report_id ' + entry.reportId : '') +
         '；证据角标可点回原文定位，切换语言后可分别生成并对照。',
         'ok'
       );
@@ -727,6 +732,45 @@
       btnAiReport.textContent = '正在生成 8D 草稿…';
     } else {
       btnAiReport.textContent = '生成 ' + (LANG_NAMES[state.reportLang] || state.reportLang) + ' 8D（AI 实时）';
+    }
+  }
+
+  function syncExportButton() {
+    if (!btnExport) return;
+    var lang = state.reportLang;
+    var langName = LANG_NAMES[lang] || lang;
+    var entry = (isLive() && state.reports && state.reports[lang]) || null;
+    var ready = !!(entry && entry.reportId && entry.report && entry.report.g3_signed && entry.gate && entry.gate.g3_signed);
+    var label, hint;
+    if (!isLive()) {
+      label = '导出 8D DOCX（在线版启用）';
+      hint = '静态示例不可导出；在线 AI 版中，经 G3 签批（演示）的当前语言 8D 草稿可导出带 DRAFT 水印的 DOCX（含证据索引与签批记录）；未签批不可导出。';
+    } else if (!entry) {
+      label = '导出 ' + langName + ' 8D DOCX（需先生成草稿）';
+      hint = '请先用当前语言生成 8D 草稿；仅经 G3 签批（演示）的草稿可导出 DOCX，未签批请求会被服务端拒绝（409）。';
+    } else if (!ready) {
+      label = '导出 ' + langName + ' 8D DOCX（需 G3 签批）';
+      hint = '当前草稿未经 G3 有效签批，不可导出 DOCX（服务端 409）；请选择根因并完成 G3 签批后重新生成 8D。';
+    } else {
+      label = '导出 ' + langName + ' 8D DOCX（DRAFT 草稿）';
+      hint = '已就绪：仅含服务端已校验草稿与证据索引，每页页眉与斜向 DRAFT 水印；未完成 G4 最终签批，不得作为最终 8D 提交客户。';
+    }
+    btnExport.textContent = label;
+    if (exportHint) exportHint.textContent = hint;
+    if (ready) {
+      btnExport.setAttribute('href', entry.exportUrl || ('api/reports/' + entry.reportId + '/docx'));
+      btnExport.setAttribute('download', '');
+      btnExport.classList.remove('is-disabled');
+      btnExport.removeAttribute('aria-disabled');
+      btnExport.removeAttribute('tabindex');
+      btnExport.title = '下载经 G3 签批（演示）的 ' + langName + ' 8D DRAFT DOCX（report_id ' + entry.reportId + '）';
+    } else {
+      btnExport.removeAttribute('href');
+      btnExport.removeAttribute('download');
+      btnExport.classList.add('is-disabled');
+      btnExport.setAttribute('aria-disabled', 'true');
+      btnExport.setAttribute('tabindex', '-1');
+      btnExport.title = hint;
     }
   }
 
@@ -875,6 +919,7 @@
     if (gapBtn) gapBtn.disabled = state.busy || state.g3Gap;
     $$('.hyp-pick').forEach(function (b) { b.disabled = state.busy; });
     $$('.lang').forEach(function (b) { b.disabled = state.busy; });
+    syncExportButton();
   }
 
   function callApi(path, options) {
@@ -1002,6 +1047,8 @@
         report: data.report,
         ai: data.ai,
         gate: data.gate,
+        reportId: data.report_id || null,
+        exportUrl: (data.export && data.export.docx_url) || (data.report_id ? 'api/reports/' + data.report_id + '/docx' : null),
         generatedAt: data.server_time || new Date().toISOString()
       };
       state.reportNotice = null;
@@ -1047,9 +1094,9 @@
     }
     state.mode = 'live';
     state.meta = meta;
-    var version = meta.version || '0.2';
+    var version = meta.version || '0.3';
     setBanner('live', '在线 AI 版 v' + version + ' · K-01 虚构数据',
-      'D4 根因假设与 8D 中 / 韩 / 英草稿由 OpenCSG 网关实时生成，经服务端证据校验；成本为估算，结果须工程师审核签批。');
+      'D4 根因假设与 8D 中 / 韩 / 英草稿由 OpenCSG 网关实时生成，经服务端证据校验；经 G3 签批（演示）的草稿可导出 DRAFT DOCX；成本为估算，结果须工程师审核签批。');
     if (d4Badge) { d4Badge.textContent = 'AI 实时'; d4Badge.classList.remove('is-offline'); }
     if (reportBadge) { reportBadge.textContent = 'AI 实时'; reportBadge.classList.remove('is-offline'); }
 
@@ -1074,8 +1121,8 @@
     state.reportNotice = null;
     state.hypotheses = null;
     state.d4Id = null;
-    setBanner('offline', '静态演示 v0.2 · K-01 虚构数据',
-      '未连接在线 AI 后端：当前仅展示静态示例（D4 / 8D 非实时生成）；在线 AI 版部署后自动启用。');
+    setBanner('offline', '静态演示 v0.3 · K-01 虚构数据',
+      '未连接在线 AI 后端：当前仅展示静态示例（D4 / 8D 非实时生成、DOCX 不可导出）；在线 AI 版部署后自动启用。');
     if (d4Badge) { d4Badge.textContent = '离线示例'; d4Badge.classList.add('is-offline'); }
     if (reportBadge) { reportBadge.textContent = '离线示例'; reportBadge.classList.add('is-offline'); }
     if (d4AiMeta) d4AiMeta.hidden = true;

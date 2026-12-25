@@ -70,6 +70,8 @@ jobs:
           PY
           python3 -m compileall -q studio/app
           echo "compile ok"
+          python3 -m unittest discover -s studio/tests -v
+          echo "unittest ok"
 
       - name: Smoke test the app (uvicorn on 0.0.0.0:7860)
         run: |
@@ -87,10 +89,13 @@ jobs:
           curl -fsS http://127.0.0.1:7860/ | grep -q 'IronProof'
           curl -fsS http://127.0.0.1:7860/static/app.js | grep -q 'generateReport'
           curl -fsS http://127.0.0.1:7860/static/app.js | grep -q 'applyOffline'
+          curl -fsS http://127.0.0.1:7860/static/app.js | grep -q 'syncExportButton'
+          curl -fsS http://127.0.0.1:7860/static/index.html | grep -q 'id="btn-export"'
           curl -fsS http://127.0.0.1:7860/static/styles.css | grep -q 'ai-bar'
           curl -fsS http://127.0.0.1:7860/api/meta > /tmp/meta.json
           cat /tmp/meta.json; echo
-          grep -q '"version":"0.2.0"' /tmp/meta.json
+          grep -q '"version":"0.3.0"' /tmp/meta.json
+          grep -q '"report_snapshots"' /tmp/meta.json
           grep -q '"stage":"preview"' /tmp/meta.json
           grep -q '"mode":"offline"' /tmp/meta.json
           grep -q 'd4_hypotheses.v1' /tmp/meta.json
@@ -106,6 +111,10 @@ jobs:
           cat /tmp/report.json; echo
           test "$code" = "503"
           grep -q 'not_configured' /tmp/report.json
+          code=$(curl -s -o /tmp/docx.json -w '%{http_code}' http://127.0.0.1:7860/api/reports/ffffffffffff/docx)
+          cat /tmp/docx.json; echo
+          test "$code" = "404"
+          grep -q 'report_not_found' /tmp/docx.json
           echo "smoke test ok"
 
       - name: Check deployment configuration

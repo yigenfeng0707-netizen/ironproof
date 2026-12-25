@@ -8,10 +8,13 @@
   不接收前端传入的模型文本，避免提示注入与脏数据；无快照时回退到内置的确定性假设集。
 - G3 签批：未签批（或所选假设不在集合中）时 D4 由校验器强制改为“根因未确认”；
   签批仅为演示按钮状态，不代表真实电子签名。
+- 8D 草稿生成后保存为服务端快照（`report_id`，最多 32 份）；仅经 G3 有效签批的
+  快照可导出 DRAFT DOCX（未签批导出返回 409），导出内容完全来自服务端已校验快照。
 """
 from __future__ import annotations
 
 import copy
+import re
 import threading
 import uuid
 from collections import OrderedDict
@@ -24,6 +27,7 @@ from .case_data import (
     evidence_bundle_text,
 )
 from .config import Settings
+from .docx_export import build_report_docx
 from .gateway import GatewayError, GatewayResult, OpenCSGGateway
 from .ledger import Ledger, RateLimiter, utc_now_iso
 from .validators import parse_json_object, validate_d4, validate_report
@@ -32,6 +36,8 @@ PROMPT_VERSIONS = {"d4": "d4_hypotheses.v1", "report": "report_8d.v1"}
 SUPPORTED_LANGS = ("zh", "ko", "en")
 LANG_NAMES = {"zh": "简体中文", "ko": "韩语（한국어）", "en": "English"}
 MAX_D4_SNAPSHOTS = 32
+MAX_REPORT_SNAPSHOTS = 32
+REPORT_ID_RE = re.compile(r"^[a-f0-9]{12}$")
 
 SYSTEM_POLICY = """你是「铁证 IronProof」——面向汽配产业的证据驱动 8D 质量助手。
 当前案件 K-01 为虚构演示案件（客户 K Mobility 为虚构），仅用于产品预览。
@@ -245,6 +251,7 @@ class AIService:
         self.limiter = limiter or RateLimiter(settings.rate_window_s, settings.rate_per_ip)
         self._lock = threading.Lock()
         self._d4_snapshots: "OrderedDict[str, Dict[str, Any]]" = OrderedDict()
+        self._report_snapshots: "OrderedDict[str, Dict[str, Any]]" = OrderedDict()
 
     # ------------------------------------------------------------------ 公共信息
     def prompt_versions(self) -> Dict[str, str]:
@@ -254,11 +261,21 @@ class AIService:
         with self._lock:
             return len(self._d4_snapshots)
 
+    def report_snapshot_count(self) -> int:
+        with self._lock:
+            return len(self._report_snapshots)
+
     def _store_d4(self, d4_id: str, d4: Dict[str, Any]) -> None:
         with self._lock:
             self._d4_snapshots[d4_id] = copy.deepcopy(d4)
             while len(self._d4_snapshots) > MAX_D4_SNAPSHOTS:
                 self._d4_snapshots.popitem(last=False)
+
+    def _store_report(self, report_id: str, snapshot: Dict[str, Any]) -> None:
+        with self._lock:
+            self._report_snapshots[report_id] = copy.deepcopy(snapshot)
+            while len(self._report_snapshots) > MAX_REPORT_SNAPSHOTS:
+                self._report_snapshots.popitem(last=False)
 
     def _get_d4(self, d4_id: str) -> Optional[Dict[str, Any]]:
         with self._lock:
@@ -497,28 +514,101 @@ class AIService:
             raise self._wrap_gateway_error(exc) from exc
 
         ai = self._ai_block(calls, repair_used)
+        generated_at = utc_now_iso()
+        gate: Dict[str, Any] = {
+            "g3_signed": bool(clean.get("g3_signed")),
+            "picked": clean.get("picked"),
+            "hypotheses_source": source,
+            "d4_id": d4_id if source == "live_d4" else None,
+            "requested_g3_signed": bool(g3_signed),
+            "requested_picked": picked_id,
+            "note": "演示环境：G3 签批为页面上的工程师按钮状态（无登录鉴权）；正式版将记录签批人、时间与审计日志。",
+        }
+        report_id = uuid.uuid4().hex[:12]
+        self._store_report(
+            report_id,
+            {
+                "report": clean,
+                "gate": gate,
+                "ai": ai,
+                "hypotheses": hypotheses,
+                "generated_at": generated_at,
+            },
+        )
+        docx_ready = bool(clean.get("g3_signed"))
         return {
             "ok": True,
+            "report_id": report_id,
             "report": clean,
-            "gate": {
-                "g3_signed": bool(clean.get("g3_signed")),
-                "picked": clean.get("picked"),
-                "hypotheses_source": source,
-                "d4_id": d4_id if source == "live_d4" else None,
-                "requested_g3_signed": bool(g3_signed),
-                "requested_picked": picked_id,
-                "note": "演示环境：G3 签批为页面上的工程师按钮状态（无登录鉴权）；正式版将记录签批人、时间与审计日志。",
+            "gate": gate,
+            "export": {
+                "docx_ready": docx_ready,
+                "docx_url": ("api/reports/%s/docx" % report_id) if docx_ready else None,
+                "note": (
+                    "当前草稿经 G3 签批（演示），可导出带 DRAFT 水印的 DOCX 草稿；尚未完成 G4 最终签批，不得作为最终 8D 提交客户。"
+                    if docx_ready
+                    else "当前草稿未经 G3 签批，服务端拒绝导出 DOCX（409）；请选择根因并在 G3 签批后重新生成 8D。"
+                ),
             },
             "ai": ai,
             "ledger": self.ledger.summary(),
-            "server_time": utc_now_iso(),
+            "server_time": generated_at,
         }
+
+    # ------------------------------------------------------------------ 8D DOCX 导出
+    def export_report_docx(self, report_id: str) -> Tuple[bytes, str]:
+        """导出经 G3 有效签批的 8D 草稿 DOCX（纯服务端快照渲染，不调用模型）。
+
+        返回 (docx_bytes, filename)。未找到快照返回 404；未签批返回 409。
+        """
+        if not isinstance(report_id, str) or not REPORT_ID_RE.fullmatch(report_id):
+            raise AIError(
+                "report_not_found",
+                "未找到对应的 8D 草稿快照（可能已过期或服务已重启），请重新生成 8D 草稿。",
+                status_code=404,
+            )
+        with self._lock:
+            snapshot = self._report_snapshots.get(report_id)
+            snap = copy.deepcopy(snapshot) if snapshot is not None else None
+        if snap is None:
+            raise AIError(
+                "report_not_found",
+                "未找到对应的 8D 草稿快照（可能已过期或服务已重启），请重新生成 8D 草稿。",
+                status_code=404,
+            )
+        report = snap.get("report") or {}
+        gate = snap.get("gate") or {}
+        if not (report.get("g3_signed") and gate.get("g3_signed")):
+            raise AIError(
+                "g3_not_signed",
+                "当前 8D 草稿未经 G3 有效签批（或所选根因未生效），不可导出 DOCX；请选择根因并完成 G3 签批后重新生成 8D。",
+                status_code=409,
+            )
+        generated_at = str(snap.get("generated_at") or utc_now_iso())
+        date_part = generated_at[:10].replace("-", "")
+        if not re.fullmatch(r"\d{8}", date_part):
+            date_part = utc_now_iso()[:10].replace("-", "")
+        lang = str(report.get("lang") or "zh")
+        if lang not in SUPPORTED_LANGS:
+            lang = "zh"
+        filename = "8D_%s_%s_v1_%s.docx" % (CASE_ID, lang, date_part)
+        data = build_report_docx(
+            report,
+            gate=gate,
+            ai=snap.get("ai") or {},
+            hypotheses=snap.get("hypotheses") or [],
+            report_id=report_id,
+            generated_at=generated_at,
+        )
+        return data, filename
 
 
 __all__ = [
     "AIError",
     "AIService",
+    "MAX_REPORT_SNAPSHOTS",
     "PROMPT_VERSIONS",
+    "REPORT_ID_RE",
     "SUPPORTED_LANGS",
     "build_d4_messages",
     "build_report_messages",

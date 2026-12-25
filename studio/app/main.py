@@ -5,7 +5,8 @@
 - `/healthz`         健康检查（平台 / Docker HEALTHCHECK / GitHub Actions 部署探活）
 - `/api/meta`        版本、AI 模式与合规元信息（不返回任何密钥）
 - `/api/ai/d4`       实时生成 D4 根因假设 + 5Why（OpenCSG 网关，REASONING 角色）
-- `/api/ai/report`   实时起草 8D 报告草稿（zh / ko / en，D1–D8）
+- `/api/ai/report`   实时起草 8D 报告草稿（zh / ko / en，D1–D8），保存服务端快照并返回 report_id
+- `/api/reports/{report_id}/docx` 导出经 G3 签批的 8D DRAFT DOCX（未签批 409）
 - `/api/ledger`      实时调用账本（脱敏元数据）
 - `/api/ledger.csv`  脱敏 CSV 导出
 
@@ -36,7 +37,7 @@ BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 
 APP_NAME = "ironproof-preview"
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.3.0"
 
 logger = logging.getLogger("ironproof")
 
@@ -128,6 +129,7 @@ def meta() -> JSONResponse:
     check = gateway.model_status()
     ai_public["prompt_versions"] = ai_service.prompt_versions()
     ai_public["d4_snapshots"] = ai_service.snapshot_count()
+    ai_public["report_snapshots"] = ai_service.report_snapshot_count()
     ai_public["model_check"] = {
         "state": check.get("state"),
         "available_count": check.get("available_count"),
@@ -209,6 +211,29 @@ async def api_ai_report(request: Request) -> JSONResponse:
     except AIError as exc:
         return _error_response(exc)
     return JSONResponse(payload, headers=NO_STORE)
+
+
+@app.get("/api/reports/{report_id}/docx", include_in_schema=False)
+def api_report_docx(report_id: str) -> Response:
+    """导出经 G3 有效签批的 8D DRAFT DOCX（纯服务端快照渲染，不调用模型、不产生账本记录）。
+
+    - 未找到 / 已过期快照：404 report_not_found
+    - 未经 G3 签批：409 g3_not_signed
+    - 成功：application/vnd.openxmlformats-officedocument.wordprocessingml.document 附件
+    """
+    try:
+        data, filename = ai_service.export_report_docx(report_id)
+    except AIError as exc:
+        return _error_response(exc)
+    return Response(
+        content=data,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": 'attachment; filename="%s"' % filename,
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 # ---------------------------------------------------------------------------- 账本

@@ -109,7 +109,7 @@ class Settings:
                 "d4_max_tokens": self.max_tokens_d4,
                 "report_max_tokens": self.max_tokens_report,
             },
-            "features": ["D4 根因假设与 5Why", "8D 草稿（中/韩/英）", "调用账本与脱敏 CSV"],
+            "features": ["D4 根因假设与 5Why", "8D 草稿（中/韩/英）", "经 G3 签批的 8D DRAFT DOCX 导出", "调用账本与脱敏 CSV"],
         }
 
 

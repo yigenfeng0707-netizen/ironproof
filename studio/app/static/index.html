@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>铁证 IronProof · 汽配产业证据驱动 8D 质量智能体（在线 AI 预览版 v0.2）</title>
-  <meta name="description" content="铁证 IronProof —— 面向汽配产业的证据驱动 8D 质量智能体。每条事实都能点回证据，每个根因都由工程师拍板；D4 与 8D 草稿经 OpenCSG 网关实时生成。">
+  <title>铁证 IronProof · 汽配产业证据驱动 8D 质量智能体（在线 AI 预览版 v0.3）</title>
+  <meta name="description" content="铁证 IronProof —— 面向汽配产业的证据驱动 8D 质量智能体。每条事实都能点回证据，每个根因都由工程师拍板；D4 与 8D 草稿经 OpenCSG 网关实时生成，经 G3 签批可导出带 DRAFT 水印的 DOCX 草稿。">
   <meta name="theme-color" content="#0E1116">
   <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="static/styles.css">
@@ -12,7 +12,7 @@
 <body>
   <div class="preview-bar" id="preview-bar" role="note">
     <span class="preview-dot" aria-hidden="true"></span>
-    <strong id="preview-bar-title">预览版 v0.2</strong>
+    <strong id="preview-bar-title">预览版 v0.3</strong>
     <span id="preview-bar-text">静态示例 · 虚构数据 K-01；正在检测在线 AI 服务…</span>
   </div>
 
@@ -409,7 +409,7 @@
               <!-- PANEL: REPORT -->
               <div class="panel" data-panel="report">
                 <div class="panel-head">
-                  <div><h3>8D 报告预览</h3><p>证据角标可点回原文定位；签批前保持 DRAFT 水印</p></div>
+                  <div><h3>8D 报告预览</h3><p>证据角标可点回原文定位；签批前保持 DRAFT 水印；经 G3 签批的 AI 草稿可导出 DOCX</p></div>
                   <div class="report-head-actions">
                     <button class="btn btn-signal btn-sm" type="button" id="btn-ai-report" disabled>生成当前语言 8D（AI 实时）</button>
                     <div class="lang-switch" role="tablist" aria-label="报告语言">
@@ -443,8 +443,8 @@
                       <li><b>E-06</b> k01_8d_history_2025.pdf · p.3</li>
                     </ol>
                     <div class="report-actions">
-                      <button class="btn btn-signal btn-sm" type="button" id="btn-export" disabled>导出 DOCX（正式版启用）</button>
-                      <p class="tiny">正式版导出：中/韩/英 8D + 客户回复邮件草稿 + 证据索引；未完成签批不可导出。</p>
+                      <a class="btn btn-signal btn-sm is-disabled" id="btn-export" role="button" aria-disabled="true" tabindex="-1">导出 8D DOCX（在线版启用）</a>
+                      <p class="tiny" id="export-hint">在线 AI 版中，经 G3 签批（演示）的当前语言 8D 草稿可导出带 DRAFT 水印的 DOCX（含证据索引与签批记录）；未签批不可导出。</p>
                     </div>
                   </div>
                 </div>
@@ -628,7 +628,7 @@
         <span class="brand-mark" aria-hidden="true">证</span>
         <span class="brand-text"><strong>铁证</strong><em>IronProof</em></span>
       </div>
-      <p class="footer-disclaimer">预览版 v0.2（在线 AI 版）· 2026-12 开放引力 OPC 先锋挑战赛（盐城站）参赛作品。演示与测试数据均为虚构或经授权脱敏，仅用于产品预览；输出为质量辅助草稿，不替代具备资质人员的审核签批与第三方认证。生成式 AI 用于编码辅助、演示数据合成与文案润色，均经人工审核。在线 AI 版的 D4 与 8D 草稿经 OpenCSG 网关实时调用环境变量所配置的模型生成，每次调用写入脱敏账本；页面成本为按配置价目估算，非平台账单。静态示例与实时生成内容在界面上明确区分。</p>
+      <p class="footer-disclaimer">预览版 v0.3（在线 AI 版）· 2026-12 开放引力 OPC 先锋挑战赛（盐城站）参赛作品。演示与测试数据均为虚构或经授权脱敏，仅用于产品预览；输出为质量辅助草稿，不替代具备资质人员的审核签批与第三方认证。生成式 AI 用于编码辅助、演示数据合成与文案润色，均经人工审核。在线 AI 版的 D4 与 8D 草稿经 OpenCSG 网关实时调用环境变量所配置的模型生成，每次调用写入脱敏账本；页面成本为按配置价目估算，非平台账单。经 G3 签批（演示）的 8D 草稿可导出带 DRAFT 水印与服务端证据索引的 DOCX 草稿，未完成 G4 最终签批，不得作为最终 8D 提交客户。静态示例与实时生成内容在界面上明确区分。</p>
     </div>
   </footer>
 

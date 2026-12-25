@@ -119,7 +119,7 @@
 
 ---
 
-## 七、代码仓库与自动部署（在线 AI 预览版 v0.2.0）
+## 七、代码仓库与自动部署（在线 AI 预览版 v0.3.0）
 
 | 项 | 值 |
 |---|---|
@@ -127,9 +127,17 @@
 | 魔搭创空间（公开 · 主演示） | `https://www.modelscope.cn/studios/gsym236998/ironproof`（Docker 类型，免费硬件 `platform/2v-cpu-8g-mem`；直连地址 `https://gsym236998-ironproof.ms.show`） |
 | GitHub Pages（备用演示） | `https://yigenfeng0707-netizen.github.io/ironproof/`（仅静态页；无后端时自动降级为静态示例并禁用 AI 按钮/账本刷新） |
 | 可部署入口 | `studio/`（`Dockerfile` + `app/`：FastAPI + 单页前端 + 在线 AI 服务端模块） |
-| 自动部署 | `.github/workflows/deploy-modelscope.yml`：push `main`（`studio/**`）或手动触发 → 密钥扫描 + `compileall` → 本地冒烟（离线模式启动 uvicorn `:7860`，断言 `0.2.0`/`offline`/`/api/ledger`/AI 接口安全返回 `503 not_configured`）→ 同步 `studio/` 到创空间 Git 仓库 `master` → OpenAPI 触发部署 → 轮询至 `Running`；`.github/workflows/deploy-pages.yml` 负责发布静态页 |
+| 自动部署 | `.github/workflows/deploy-modelscope.yml`：push `main`（`studio/**`）或手动触发 → 密钥扫描 + `compileall` + 单元测试 → 本地冒烟（离线模式启动 uvicorn `:7860`，断言 `0.3.0`/`offline`/`/api/ledger`/DOCX 404/AI 接口安全返回 `503 not_configured`）→ 同步 `studio/` 到创空间 Git 仓库 `master` → OpenAPI 触发部署 → 轮询至 `Running`；`.github/workflows/deploy-pages.yml` 负责发布静态页 |
 | 线上实测记录（v0.1，2026-12-24） | Actions run #3 全绿；线上 `/healthz` 返回 `{"status":"ok","service":"ironproof-preview","version":"0.1.0"}` |
-| 线上实测记录（v0.2.0） | Actions `a61e27d`（run `#51709433722`）与 `5273222`（run `#51710303706`）全绿；线上 `/api/meta` 返回 `version=0.2.0`、`ai.mode=live`、`model_check.state=ok`；线上真实 D4 + 8D 中/韩/英 + 账本 + CSV + 浏览器 E2E 全部通过（详见下方回填） |
+| 线上实测记录（v0.2.0） | Actions `a61e27d`（run `#51709433722`）与 `5273222`（run `#51710303706`）全绿；线上 `/api/meta` 返回 `version=0.2.0`、`ai.mode=live`、`model_check.state=ok`；线上真实 D4 + 8D 中/韩/英 + 账本 + CSV + 浏览器 E2E 全部通过（详见下方 v0.2.0 回填） |
+| 线上实测记录（v0.3.0） | 待部署后回填（新增 8D DRAFT DOCX 导出；下方 v0.2.0 线上网关实测数据仍有效） |
+
+**v0.3.0 新增：经 G3 签批的 8D DRAFT DOCX 导出（纯标准库，无第三方依赖）**
+
+- **服务端快照**：`POST /api/ai/report` 在确定性校验后保存快照（最近 32 份），返回 `report_id` 与 `export` 状态；页面按当前语言、当前快照展示导出按钮，切换语言或重新选择候选/重生成 D4 即作废旧草稿并禁用导出。
+- **接口**：`GET /api/reports/{report_id}/docx` 下载 `8D_K-01_{lang}_v1_{YYYYMMDD}.docx`（附件，`Cache-Control: no-store`）。仅当服务端 `report.g3_signed` 与 `gate.g3_signed` 同时为真才允许导出；未经 G3 签批返回 `409 g3_not_signed`，未知/过期快照返回 `404 report_not_found`。导出不调用模型、不写账本。
+- **文档结构**：标题与 DRAFT 警示条 → 文件信息表（案件/语言/G3 门禁/选定根因/模型调用与 `report_id`/虚构声明）→ D1–D8 正文与 `[E-xx]` 证据角标 → 附录 A 证据索引（6 条证据的文件、定位键与摘录）→ 附录 B 根因假设与 G3 演示签批记录 → 附录 C 声明与合规。每页页眉红色 `DRAFT · 未完成 G4 签批` + 斜向 DRAFT 水印、页脚虚构演示声明与页码；中/韩/英分别设置 `Microsoft YaHei` / `Malgun Gothic` / `Calibri` 字体。不含 Key、Prompt 或内部路径。
+- **验证**：`studio/tests/test_export.py` 6 项单测 PASS；本地 HTTP 集成（伪造网关）与 Microsoft Word 16.0 COM 实开（中/韩/英签批稿 + 中文未签批渲染，4 页、PDF 逐页视觉核对）全部通过；详见 `studio/README.md`。
 
 **v0.2.0 新增：在线 AI 实时调用 OpenCSG 网关**
 
@@ -161,11 +169,11 @@
 - **无头 Edge（1440×1000，CDP）端到端验证**：在线横幅 → 生成 D4（4 条动态假设，3 条 5Why 止于证据缺口）→ 选 H1 并 G3 签批（此前草稿作废）→ 中文 8D（D4 显示「G3 已签批（演示）」）→ 韩语 8D（8 节）→ 切回中文显示已生成草稿 → 账本 3 行实时刷新与 CSV 链接；全程无 console error；截图核对 D4 / 报告 / 账本三面板无布局错位。
 - **自动化检查**：校验/门禁/修复重试/关键词脱敏/重试/降级/截断/限流/预算/离线拒绝等单测全部通过；API 集成检查 31 项全部通过（404/静态资源、meta 无 Key、9 种非法输入 422、未知 `d4_id` 409、账本/CSV 脱敏且不含 Prompt 与证据原文）。
 
-**v0.2.0 边界（如实声明）**
+**v0.3.0 边界（如实声明）**
 
 - 演示案件为**虚构** K-01（K Mobility（虚构）、座椅骨架焊缝开裂、37 件 vs 42 件数量冲突、E-01~E-06 证据）；AI 输出为**草稿**，不替代具备资质人员的审核签批。
-- 已接入：FastAPI 全部端点、OpenCSG 网关实时 D4 / 8D 调用、服务端确定性校验与 G3 门禁、调用账本与 CSV、限流/预算护栏、Docker 镜像（`0.0.0.0:7860`）、GitHub Actions 自动部署、GitHub Pages 离线降级。
-- 未接入（正式版范围）：真实文件解析（PDF/Excel/图片 OCR）、DOCX 导出、数据库、多租户、登录鉴权与真实签批审计（当前 G3 为页面按钮状态，响应 `gate.note` 已标注）；正式版按 `02_冠军产品SPEC_IronProof.md` FR-01~08 实现。
+- 已接入：FastAPI 全部端点、OpenCSG 网关实时 D4 / 8D 调用、服务端确定性校验与 G3 门禁、8D DRAFT DOCX 导出（中/韩/英，含证据索引与 DRAFT 水印）、调用账本与 CSV、限流/预算护栏、Docker 镜像（`0.0.0.0:7860`）、GitHub Actions 自动部署、GitHub Pages 离线降级。
+- 未接入（正式版范围）：真实文件解析（PDF/Excel/图片 OCR）、客户回复邮件草稿导出、数据库、多租户、登录鉴权与真实签批审计（当前 G3 为页面按钮状态，响应 `gate.note` 与导出文档附录 B 均已标注）；正式版按 `02_冠军产品SPEC_IronProof.md` FR-01~08 实现。
 - 合规：`studio/` 不含任何密钥；`OPENCSG_API_KEY` 通过魔搭创空间 `/secrets` 注入，其余通过 `/variables` 注入；模型 Key 不写日志、不写账本、不回传前端；演示数据均为虚构。
 
 **GitHub 仓库已配置的 Actions 变量/密钥**

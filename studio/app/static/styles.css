@@ -507,7 +507,7 @@ i, em { font-style: normal; }
 .footer-disclaimer { font-size: 11.5px; line-height: 1.8; max-width: 980px; }
 
 /* ==========================================================================
-   online AI (v0.2): banner / AI bar / notes / ledger toolbar
+   online AI (v0.3): banner / AI bar / notes / ledger toolbar / DOCX export
    ========================================================================== */
 .preview-bar.is-live { background: #0F7F58; color: #F0FBF5; }
 .preview-bar.is-live .preview-dot { background: #B9F5D8; box-shadow: 0 0 0 3px rgba(185, 245, 216, .25); }
