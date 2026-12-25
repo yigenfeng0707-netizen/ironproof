@@ -85,8 +85,27 @@ jobs:
           cat /tmp/health.json; echo
           grep -q '"status":"ok"' /tmp/health.json
           curl -fsS http://127.0.0.1:7860/ | grep -q 'IronProof'
-          curl -fsS http://127.0.0.1:7860/static/app.js | grep -q 'renderEvidence'
-          curl -fsS http://127.0.0.1:7860/api/meta | grep -q '"stage":"preview"'
+          curl -fsS http://127.0.0.1:7860/static/app.js | grep -q 'generateReport'
+          curl -fsS http://127.0.0.1:7860/static/app.js | grep -q 'applyOffline'
+          curl -fsS http://127.0.0.1:7860/static/styles.css | grep -q 'ai-bar'
+          curl -fsS http://127.0.0.1:7860/api/meta > /tmp/meta.json
+          cat /tmp/meta.json; echo
+          grep -q '"version":"0.2.0"' /tmp/meta.json
+          grep -q '"stage":"preview"' /tmp/meta.json
+          grep -q '"mode":"offline"' /tmp/meta.json
+          grep -q 'd4_hypotheses.v1' /tmp/meta.json
+          grep -q 'report_8d.v1' /tmp/meta.json
+          curl -fsS 'http://127.0.0.1:7860/api/ledger?limit=5' | grep -q '"mode":"offline"'
+          # 冒烟环境无 OPENCSG_API_KEY：AI 接口必须安全拒绝（503 not_configured），不得 500
+          code=$(curl -s -o /tmp/d4.json -w '%{http_code}' -X POST http://127.0.0.1:7860/api/ai/d4)
+          cat /tmp/d4.json; echo
+          test "$code" = "503"
+          grep -q 'not_configured' /tmp/d4.json
+          code=$(curl -s -o /tmp/report.json -w '%{http_code}' -X POST http://127.0.0.1:7860/api/ai/report \
+            -H 'Content-Type: application/json' -d '{"lang":"zh","g3_signed":false,"picked":null,"d4_id":null}')
+          cat /tmp/report.json; echo
+          test "$code" = "503"
+          grep -q 'not_configured' /tmp/report.json
           echo "smoke test ok"
 
       - name: Check deployment configuration

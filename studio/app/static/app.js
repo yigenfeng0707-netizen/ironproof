@@ -1,9 +1,72 @@
-/* 铁证 IronProof · Preview v0.1 — 前端交互（无依赖，仅演示） */
+/* 铁证 IronProof · Online AI Preview v0.2 — 前端交互（无依赖）
+ *
+ * 模式：
+ *  - 在线 AI 版（/api/meta 的 ai.mode=live）：调用 /api/ai/d4、/api/ai/report 经 OpenCSG 网关实时生成，
+ *    读取 /api/ledger 展示实时账本；所有模型文本先经 esc() 转义再渲染。
+ *  - 静态示例（GitHub Pages 等无后端环境）：自动降级，禁用 AI 按钮，仅展示内置虚构示例。
+ */
 (function () {
   'use strict';
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function setText(sel, text) {
+    var el = typeof sel === 'string' ? $(sel) : sel;
+    if (el) el.textContent = text;
+  }
+  function fmtTokens(value) {
+    var n = Number(value || 0);
+    if (!isFinite(n)) n = 0;
+    if (n >= 1000000) return (n / 1000000).toFixed(2) + 'M';
+    if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
+    return String(Math.round(n));
+  }
+  function fmtCny(value) {
+    var n = Number(value || 0);
+    if (!isFinite(n)) n = 0;
+    if (n === 0) return '¥0';
+    if (n >= 1) return '¥' + n.toFixed(2);
+    return '¥' + n.toFixed(4);
+  }
+  function fmtSec(ms) {
+    var n = Number(ms || 0);
+    if (!isFinite(n) || n < 0) n = 0;
+    return (n / 1000).toFixed(1) + 's';
+  }
+  function fmtTime(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) return '';
+    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
+  /* ------------------------------------------------------------------
+   * 0. 运行状态
+   * ------------------------------------------------------------------ */
+  var state = {
+    mode: 'unknown',        // unknown | live | offline
+    meta: null,
+    busy: false,            // D4 / 8D 请求进行中
+    busyKind: '',           // '' | 'd4' | 'report'
+    ledgerLoading: false,
+    ledgerLoaded: false,
+    hypotheses: null,       // 实时 D4 校验后的假设（null = 内置静态示例）
+    d4Id: null,
+    picked: null,
+    g3Signed: false,
+    g3Gap: false,
+    reports: {},            // lang -> { report, ai, gate, generatedAt }
+    reportLang: 'zh',
+    reportNotice: null      // { text, tone }
+  };
+
+  function isLive() { return state.mode === 'live'; }
 
   /* ------------------------------------------------------------------
    * 1. 示例倒计时：从 13:42:08 开始每秒递减（纯前端演示，非真实案件）
@@ -15,8 +78,7 @@
   var heroRing = $('#hero-ring');
   var RING_CIRCUMFERENCE = 2 * Math.PI * 92; // r=92
 
-  function pad(n) { return n < 10 ? '0' + n : '' + n; }
-  function fmt(sec) {
+  function fmtCountdown(sec) {
     var h = Math.floor(sec / 3600);
     var m = Math.floor((sec % 3600) / 60);
     var s = sec % 60;
@@ -24,7 +86,7 @@
   }
   function tick() {
     remaining = remaining > 0 ? remaining - 1 : 0;
-    var text = fmt(remaining);
+    var text = fmtCountdown(remaining);
     if (heroTime) heroTime.textContent = text;
     if (wbTime) wbTime.textContent = text;
     if (heroRing) {
@@ -41,7 +103,6 @@
   var tabs = $$('.wb-tab');
   var panels = $$('.wb-panels .panel, .wb-main > .panel');
   var wfButtons = $$('#wf button');
-
   var PANEL_TO_STAGE = { card: 'D2', evidence: 'D2', rootcause: 'D4', report: 'D5', ledger: 'D8' };
 
   function setPanel(panelName, stage) {
@@ -58,16 +119,20 @@
   }
 
   tabs.forEach(function (t) {
-    t.addEventListener('click', function () { setPanel(t.getAttribute('data-panel')); });
+    t.addEventListener('click', function () {
+      setPanel(t.getAttribute('data-panel'));
+      if (t.getAttribute('data-panel') === 'ledger' && isLive()) loadLedger(true);
+    });
   });
   wfButtons.forEach(function (b) {
     b.addEventListener('click', function () {
       setPanel(b.getAttribute('data-panel'), b.getAttribute('data-stage'));
+      if (b.getAttribute('data-panel') === 'ledger' && isLive()) loadLedger(true);
     });
   });
 
   /* ------------------------------------------------------------------
-   * 3. 证据台账 + 源文件定位查看器
+   * 3. 证据台账 + 源文件定位查看器（内置虚构示例）
    * ------------------------------------------------------------------ */
   var EVIDENCE = {
     'E-01': {
@@ -162,6 +227,15 @@
     }
   };
 
+  var EV_SHORT = {
+    'E-01': '邮件 · 第2段',
+    'E-02': '检验表 · Sheet1!D14',
+    'E-03': '照片2 · 裂纹区',
+    'E-04': '照片3 · 批次标签',
+    'E-05': '巡检电流',
+    'E-06': '历史 8D · p.3'
+  };
+
   var srcViewer = $('#src-viewer');
   var evRows = $$('.ev-row');
 
@@ -182,7 +256,6 @@
     renderEvidence(id);
     var panel = $('.panel[data-panel="evidence"]');
     if (panel && panel.scrollIntoView) {
-      // 仅在移动端/窄屏需要滚动到面板，避免桌面端跳动
       var rect = panel.getBoundingClientRect();
       if (rect.top < 0 || rect.top > window.innerHeight * 0.6) {
         panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -200,46 +273,161 @@
   renderEvidence('E-01');
 
   /* ------------------------------------------------------------------
-   * 4. D4 根因选择 / G3 签批 / 证据不足
+   * 4. 状态文案 / 通用 UI 辅助
    * ------------------------------------------------------------------ */
-  var state = { picked: null, decided: false };
-  var hyps = $$('.hyp');
-  var pickButtons = $$('.hyp-pick');
+  var heroBar = $('#preview-bar');
+  var d4Badge = $('#d4-ai-badge');
+  var d4Status = $('#d4-ai-status');
+  var d4AiMeta = $('#d4-ai-meta');
+  var d4Notes = $('#d4-notes');
+  var reportBadge = $('#report-ai-badge');
+  var reportStatus = $('#report-ai-status');
+  var reportAiMeta = $('#report-ai-meta');
+  var reportNotes = $('#report-notes');
+  var draftStamp = $('#draft-stamp');
+  var draftSub = $('#draft-sub');
+
+  var btnAiD4 = $('#btn-ai-d4');
+  var btnAiReport = $('#btn-ai-report');
+  var btnLedgerRefresh = $('#btn-ledger-refresh');
+  var linkLedgerCsv = $('#link-ledger-csv');
+
+  function setBanner(kind, title, text) {
+    if (!heroBar) return;
+    heroBar.classList.toggle('is-live', kind === 'live');
+    heroBar.classList.toggle('is-offline', kind === 'offline');
+    setText('#preview-bar-title', title);
+    setText('#preview-bar-text', text);
+  }
+
+  function setStatusEl(el, text, tone) {
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'ai-status-text' + (tone ? ' is-' + tone : '');
+  }
+  function setD4Status(text, tone) { setStatusEl(d4Status, text, tone); }
+  function setReportStatus(text, tone) { setStatusEl(reportStatus, text, tone); }
+
+  function roleModel() {
+    var meta = state.meta || {};
+    var roles = (meta.ai && meta.ai.roles) || {};
+    return (roles.REASONING && roles.REASONING.model) || (roles.FAST && roles.FAST.model) || '模型未配置';
+  }
+
+  function defaultD4Status() {
+    if (state.mode === 'unknown') return '正在检测在线 AI 服务…';
+    if (state.mode !== 'live') return '当前为静态示例（离线模式）：可查看内置 H1–H3 示例假设并进行示例签批；AI 实时调用仅在在线版启用。';
+    return '已连接 OpenCSG 网关（' + roleModel() + '）· 点击「生成 D4 假设」实时生成 3–4 条带证据的根因假设与 5Why（约 20–40 秒）；输出经服务端校验。';
+  }
+  function defaultReportStatus() {
+    if (state.mode === 'unknown') return '正在检测在线 AI 服务…';
+    if (state.mode !== 'live') return '当前为静态示例（离线模式）：显示内置示例草稿；AI 实时起草仅在在线版启用。';
+    return '已连接 OpenCSG 网关（' + roleModel() + '）· 当前显示静态示例，未调用 AI；点击「生成当前语言 8D」实时起草 D1–D8（约 20–40 秒）。';
+  }
+
+  function aiMetaText(ai) {
+    if (!ai) return '';
+    var parts = [
+      '模型 ' + (ai.model || '-'),
+      '角色 ' + (ai.role || '-'),
+      fmtTokens(ai.total_tokens) + ' tokens（输入 ' + fmtTokens(ai.prompt_tokens) + ' / 输出 ' + fmtTokens(ai.completion_tokens) + '，其中推理 ' + fmtTokens(ai.reasoning_tokens) + '）',
+      '耗时 ' + fmtSec(ai.latency_ms),
+      '估算 ' + fmtCny(ai.cost_est_cny),
+      '网关调用 ' + (ai.gateway_calls || 1) + ' 次' + (ai.repair_used ? '（含 1 次 JSON 修复重试）' : '')
+    ];
+    if (ai.trace_ids && ai.trace_ids.length) parts.push('trace ' + ai.trace_ids[ai.trace_ids.length - 1]);
+    return parts.join(' · ');
+  }
+
+  /* ------------------------------------------------------------------
+   * 5. D4 根因假设（实时 / 静态）
+   * ------------------------------------------------------------------ */
+  var FALLBACK_NAMES = {
+    H1: 'H1 · 夹具定位销磨损',
+    H2: 'H2 · 焊接电流波动',
+    H3: 'H3 · 来料厚度 / 表面偏差'
+  };
+  var CONF_LABEL = { high: '高', medium: '中', low: '低' };
+
+  var hypsWrap = $('#hyps');
   var g3Btn = $('#btn-g3');
   var gapBtn = $('#btn-insufficient');
   var g3Hint = $('#g3-hint');
   var g3Result = $('#g3-result');
   var statusBadge = $('#wb-status');
+  var checkRoot = $('#check-root');
+  var cardStatus = $('#card-status');
+  var stampG3 = $('#stamp-g3');
+  var d4Tag = $('#d4-tag');
+  var wfD4Btn = wfButtons.filter(function (b) { return b.getAttribute('data-stage') === 'D4'; })[0];
 
-  var HYP_NAMES = {
-    H1: 'H1 · 夹具定位销磨损',
-    H2: 'H2 · 焊接电流波动',
-    H3: 'H3 · 来料厚度 / 表面偏差'
-  };
-
-  function resetDecision() {
-    state.decided = false;
-    g3Result.hidden = true;
-    g3Result.className = 'g3-result';
-    g3Result.innerHTML = '';
+  function hypName(id) {
+    var list = state.hypotheses;
+    if (list) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === id) {
+          var s = String(list[i].statement || '');
+          return id + ' · ' + (s.length > 26 ? s.slice(0, 26) + '…' : s);
+        }
+      }
+    }
+    return FALLBACK_NAMES[id] || id;
   }
 
-  function pickHyp(id) {
-    state.picked = id;
-    resetDecision();
-    hyps.forEach(function (h) { h.classList.toggle('is-picked', h.getAttribute('data-hyp') === id); });
-    pickButtons.forEach(function (b) {
-      var on = b.getAttribute('data-pick') === id;
-      b.textContent = on ? '已选为根因候选' : '选为根因候选';
-    });
-    g3Btn.disabled = false;
-    g3Hint.textContent = '已选：' + HYP_NAMES[id] + '。请确认证据缺口已核实，或在 G3 选择「证据不足」。';
-    updateWhy(id);
+  function evChip(id) {
+    id = String(id || '');
+    var label = EV_SHORT[id];
+    if (!label) return '';
+    return '<button class="ev" type="button" data-ev="' + esc(id) + '" title="点击查看来源定位"><b>' + esc(id) + '</b> ' + esc(label) + '</button>';
+  }
+
+  function renderHypHtml(h) {
+    var id = String(h.id || '');
+    var support = (h.support_evidence_ids || []).map(evChip).filter(Boolean).join('');
+    var contra = (h.contradicting_evidence_ids || []).map(evChip).filter(Boolean).join('');
+    var req = (h.required_data || []).join(' · ');
+    var html = '<article class="hyp" data-hyp="' + esc(id) + '">';
+    html += '<div class="hyp-top"><span class="hyp-id mono">' + esc(id) + '</span>' +
+      '<span class="hyp-cat">' + esc(h.category || '') + '</span>' +
+      '<span class="hyp-conf">置信：' + esc(CONF_LABEL[h.confidence] || h.confidence || '中') + ' · 假设</span></div>';
+    html += '<h4>' + esc(h.statement || '') + '</h4>';
+    html += '<p class="hyp-support"><b>支持证据</b>' + (support || '<span class="none">暂无直接证据</span>') + '</p>';
+    if (contra) html += '<p class="hyp-contra"><b>相反证据</b>' + contra + '</p>';
+    if (h.verification) html += '<p class="hyp-verify"><b>验证方式</b><span>' + esc(h.verification) + '</span></p>';
+    if (req) html += '<p class="hyp-req"><b>证据缺口</b><span>' + esc(req) + '</span></p>';
+    html += '<div class="hyp-actions"><button class="btn btn-outline btn-xs hyp-pick" type="button" data-pick="' + esc(id) + '">选为根因候选</button></div>';
+    html += '</article>';
+    return html;
   }
 
   function updateWhy(id) {
     var list = $('#why-list');
     if (!list) return;
+    var hyps = state.hypotheses;
+    var hyp = null;
+    if (hyps) {
+      for (var i = 0; i < hyps.length; i++) {
+        if (hyps[i].id === id) { hyp = hyps[i]; break; }
+      }
+      if (!hyp) hyp = hyps[0];
+    }
+    if (hyp) {
+      var steps = hyp.why_chain || [];
+      if (!steps.length) {
+        list.innerHTML = '<li class="why-stop"><b>为什么？</b><span>模型未给出 5Why 链，需工程师按验证计划补充；AI 不继续推断。</span></li>';
+        return;
+      }
+      var html = '';
+      steps.forEach(function (st) {
+        var refs = (st.evidence_ids || []).map(function (ev) {
+          return '<button class="why-ev" type="button" data-ev="' + esc(ev) + '" title="查看证据 ' + esc(ev) + '">' + esc(ev) + '</button>';
+        }).join('');
+        html += '<li' + (st.gap ? ' class="why-stop"' : '') + '><b>' + esc(st.question || '为什么？') + '</b><span>' + esc(st.answer || '') + refs + '</span></li>';
+      });
+      list.innerHTML = html;
+      return;
+    }
+    // 内置静态回退（与初始 HTML 一致）
     if (id === 'H2') {
       list.innerHTML =
         '<li><b>为什么焊缝开裂？</b><span>焊接位置偏移、熔核不足（待验证）</span></li>' +
@@ -257,85 +445,138 @@
     }
   }
 
-  pickButtons.forEach(function (b) {
-    b.addEventListener('click', function () { pickHyp(b.getAttribute('data-pick')); });
-  });
-
-  function setWfDone(stage, label) {
-    var btn = wfButtons.filter(function (b) { return b.getAttribute('data-stage') === stage; })[0];
-    if (!btn) return;
-    var dot = btn.querySelector('.wf-dot');
-    var em = btn.querySelector('em');
-    if (dot) { dot.classList.remove('current'); dot.classList.add('done'); }
-    if (em) em.textContent = label || '已签批';
+  function clearPickedUI() {
+    $$('.hyp').forEach(function (h) { h.classList.remove('is-picked'); });
+    $$('.hyp-pick').forEach(function (b) { b.textContent = '选为根因候选'; });
   }
 
-  if (g3Btn) {
-    g3Btn.addEventListener('click', function () {
-      if (!state.picked) return;
-      state.decided = true;
-      g3Btn.disabled = true;
-      g3Result.hidden = false;
-      g3Result.className = 'g3-result ok';
-      g3Result.innerHTML =
-        '<b>G3 根因已确认（示例签批）</b>' +
-        '选定根因：' + HYP_NAMES[state.picked] + '。系统将 D5–D7 措施逐条映射到该根因；任何未附带证据的事实将在定稿前被拦截。' +
-        '<span class="gate-stamp-live">G3 根因 · 工程师（演示）· ' + stampTime() + '</span>';
-      g3Hint.textContent = 'G3 已签批（示例）。可重新选择其他候选进行对比。';
-      statusBadge.textContent = 'D4 已确认（示例）';
-      var stamp = $('#stamp-g3');
-      if (stamp) { stamp.textContent = 'G3 根因 · 已签批'; stamp.classList.add('done'); }
-      var checkRoot = $('#check-root');
-      if (checkRoot) {
-        checkRoot.className = 'ok';
-        checkRoot.innerHTML = '<span>✓</span> 根因已由工程师确认（示例）';
-      }
-      var cardStatus = $('#card-status');
-      if (cardStatus) cardStatus.textContent = 'D4 已确认（示例）· 待 G4 报告签批';
-      setWfDone('D4', '已签批');
-    });
-  }
+  function syncGateUI() {
+    var em = wfD4Btn ? wfD4Btn.querySelector('em') : null;
+    var dot = wfD4Btn ? wfD4Btn.querySelector('.wf-dot') : null;
+    var hypCount = state.hypotheses ? state.hypotheses.length : 3;
+    var prefix = state.mode === 'live' ? 'AI 实时' : '示例假设';
 
-  if (gapBtn) {
-    gapBtn.addEventListener('click', function () {
-      state.decided = true;
-      g3Btn.disabled = true;
-      g3Result.hidden = false;
-      g3Result.className = 'g3-result gap';
-      g3Result.innerHTML =
-        '<b>AI 不猜。已转为「证据不足，补充数据」。</b>' +
-        '当前不写入任何根因结论，仅保留假设与证据缺口。请补充：<b>① 夹具定位销实测间隙　② 夹具保养记录　③ 焊机电流日志（含机台编号）</b>。' +
-        '补齐后可重新运行 D4；此前 8D 草稿中的根因栏保持「待确认」。';
-      g3Hint.textContent = '已选择「证据不足」——这是合法结论，不是失败。';
-      statusBadge.textContent = 'D4 证据不足 · 待补证';
-      var checkRoot = $('#check-root');
-      if (checkRoot) {
-        checkRoot.className = 'warn';
-        checkRoot.innerHTML = '<span>!</span> 根因待补证：定位销间隙 / 电流日志';
-      }
-      var cardStatus = $('#card-status');
+    if (state.g3Gap) {
+      if (statusBadge) statusBadge.textContent = 'D4 证据不足 · 待补证';
+      if (stampG3) { stampG3.textContent = 'G3 根因 · 证据不足'; stampG3.classList.remove('done'); }
+      if (checkRoot) { checkRoot.className = 'warn'; checkRoot.innerHTML = '<span>!</span> 根因待补证：需补充证据'; }
       if (cardStatus) cardStatus.textContent = 'D4 证据不足 · 待补证';
+      if (em) em.textContent = '待补证';
+      if (dot) { dot.classList.remove('done'); dot.classList.add('current'); }
+      if (g3Hint) g3Hint.textContent = '已选择「证据不足」——这是合法结论，不是失败。补齐证据后可重新选择候选并签批。';
+      if (d4Tag) d4Tag.textContent = prefix + ' · ' + hypCount + ' 条假设 · 证据不足';
+    } else if (state.g3Signed) {
+      if (statusBadge) statusBadge.textContent = 'D4 已签批（演示）';
+      if (stampG3) { stampG3.textContent = 'G3 根因 · 已签批（演示）'; stampG3.classList.add('done'); }
+      if (checkRoot) { checkRoot.className = 'ok'; checkRoot.innerHTML = '<span>✓</span> 根因已由工程师在 G3 签批（演示）'; }
+      if (cardStatus) cardStatus.textContent = 'D4 已签批（演示）· 待 G4 报告签批';
+      if (em) em.textContent = '已签批';
+      if (dot) { dot.classList.remove('current'); dot.classList.add('done'); }
+      if (g3Hint) g3Hint.textContent = 'G3 已签批（演示）。可重新选择其他候选进行对比——重新选择会清除本次签批，并作废旧 8D 草稿。';
+      if (d4Tag) d4Tag.textContent = prefix + ' · ' + hypCount + ' 条假设 · 1 条已签批（演示）';
+    } else {
+      if (statusBadge) statusBadge.textContent = 'D4 根因待确认';
+      if (stampG3) { stampG3.textContent = 'G3 根因 · 待签批'; stampG3.classList.remove('done'); }
+      if (checkRoot) { checkRoot.className = 'todo'; checkRoot.innerHTML = '<span>○</span> 根因待工程师确认'; }
+      if (cardStatus) cardStatus.textContent = 'D4 根因待确认';
+      if (em) em.textContent = '待签批';
+      if (dot) { dot.classList.remove('done'); dot.classList.add('current'); }
+      if (g3Hint) {
+        g3Hint.textContent = state.picked
+          ? '已选：' + hypName(state.picked) + '。请确认证据缺口已核实，再点击「确认根因并签批 G3」；或选择「证据不足」。'
+          : '先选择一个根因候选，再由工程师签批；或者选择「证据不足」。';
+      }
+      if (d4Tag) d4Tag.textContent = prefix + ' · ' + hypCount + ' 条假设 · 0 条已定根因';
+    }
+    syncButtons();
+  }
+
+  function resetGateResult() {
+    if (!g3Result) return;
+    g3Result.hidden = true;
+    g3Result.className = 'g3-result';
+    g3Result.innerHTML = '';
+  }
+
+  function pickHyp(id) {
+    if (state.busy) return;
+    state.picked = id;
+    state.g3Signed = false;
+    state.g3Gap = false;
+    resetGateResult();
+    $$('.hyp').forEach(function (h) { h.classList.toggle('is-picked', h.getAttribute('data-hyp') === id); });
+    $$('.hyp-pick').forEach(function (b) {
+      b.textContent = b.getAttribute('data-pick') === id ? '已选为根因候选' : '选为根因候选';
+    });
+    updateWhy(id);
+    invalidateReports('已重新选择根因候选：此前的 8D 草稿已作废，请重新选择并签批后生成 8D。');
+    syncGateUI();
+  }
+
+  if (hypsWrap) {
+    hypsWrap.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.hyp-pick') : null;
+      if (!btn) return;
+      pickHyp(btn.getAttribute('data-pick'));
     });
   }
 
   function stampTime() {
     var d = new Date();
-    var mm = pad(d.getMonth() + 1), dd = pad(d.getDate()), hh = pad(d.getHours()), mi = pad(d.getMinutes());
-    return d.getFullYear() + '-' + mm + '-' + dd + ' ' + hh + ':' + mi;
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  if (g3Btn) {
+    g3Btn.addEventListener('click', function () {
+      if (!state.picked || state.busy || state.g3Signed) return;
+      state.g3Signed = true;
+      state.g3Gap = false;
+      if (g3Result) {
+        g3Result.hidden = false;
+        g3Result.className = 'g3-result ok';
+        g3Result.innerHTML =
+          '<b>G3 根因已签批（演示）</b>' +
+          '选定根因：' + esc(hypName(state.picked)) + '。' +
+          (isLive()
+            ? '生成 8D 草稿时，服务端将把 D4 写入为“已由工程师在 G3 签批”，并保留量产前需补齐证据的说明；此前的 8D 草稿已作废，请重新生成当前语言 8D。'
+            : '系统将 D5–D7 措施逐条映射到该根因；未附带证据的事实将在定稿前被拦截（当前为静态示例）。') +
+          '<span class="gate-stamp-live">G3 根因 · 工程师（演示）· ' + stampTime() + '</span>';
+      }
+      invalidateReports('G3 签批状态已更新：旧 8D 草稿已作废，请重新生成当前语言 8D 以更新 D4 根因栏。');
+      syncGateUI();
+    });
+  }
+
+  if (gapBtn) {
+    gapBtn.addEventListener('click', function () {
+      if (state.busy || state.g3Gap) return;
+      state.g3Signed = false;
+      state.g3Gap = true;
+      if (g3Result) {
+        g3Result.hidden = false;
+        g3Result.className = 'g3-result gap';
+        g3Result.innerHTML =
+          '<b>AI 不猜。已转为「证据不足，补充数据」。</b>' +
+          '当前不写入任何根因结论，仅保留假设与证据缺口。建议补充：<b>① 夹具定位销实测间隙　② 夹具保养记录　③ 焊机电流日志（含机台编号）</b>。' +
+          '补齐后可重新运行 D4 或重新选择候选；此后生成的 8D 草稿中 D4 保持「根因未确认」。';
+      }
+      invalidateReports('G3 已标记「证据不足」：旧 8D 草稿已作废，请重新生成当前语言 8D（D4 将保持「根因未确认」）。');
+      syncGateUI();
+    });
   }
 
   /* ------------------------------------------------------------------
-   * 5. 8D 报告多语言预览
+   * 6. 8D 报告（实时 / 静态）
    * ------------------------------------------------------------------ */
   var REPORTS = {
     zh: {
-      title: '8D 纠正措施报告（示例草稿）',
-      sub: '案件 K-01 · K Mobility（虚构）· 座椅骨架焊缝开裂 · 版本 v3',
+      title: '8D 纠正措施报告（静态示例）',
+      sub: '案件 K-01 · K Mobility（虚构）· 座椅骨架焊缝开裂 · 示例版本 v3',
       sections: [
-        ['D1 · 团队', '8D 负责人：质量工程师（演示）；成员：工艺、生产、设备、采购。首次会议已完成，职责与时限已确认。', ['E-01']],
+        ['D1 · 团队', '预设：8D 负责人为质量工程师（演示）；成员为工艺、生产、设备、采购。首次会议已完成，职责与时限已确认。', ['E-01']],
         ['D2 · 问题描述', '客户 K Mobility（虚构）反馈：后排左侧座椅骨架焊缝开裂 37 件（邮件）／检验表汇总 42 件（存在冲突，待核实）；要求 24 小时内围堵、48 小时内提交初版 8D。', ['E-01', 'E-02', 'E-03']],
         ['D3 · 围堵措施', '已隔离并全检在制品与出货待检品（LOT-2612-A）；通知客户协助库存筛选；对同工位夹具与焊接参数进行点检。', ['E-04']],
-        ['D4 · 根因', '假设 H1（待 G3 签批）：夹具定位销磨损导致焊接位置偏移、局部虚焊；支持证据为历史 8D 与巡检电流异常；需补充定位销实测间隙与保养记录验证。', ['E-06', 'E-05'], 'warn'],
+        ['D4 · 根因', '待 G3 签批（示例）：夹具定位销磨损导致焊接位置偏移、局部虚焊；支持证据为历史 8D 与巡检电流异常；需补充定位销实测间隙与保养记录验证。', ['E-06', 'E-05'], 'warn'],
         ['D5 · 纠正措施', '① 更换夹具定位销并复检定位精度；② 缩短定位销磨损点检周期；③ 焊接电流参数纳入班前点检与 SPC 监控。', []],
         ['D6 · 验证', '措施实施后连续追踪 3 个批次，对焊缝外观与焊点剥离强度进行验证，并记录结果。', []],
         ['D7 · 预防措施', '更新 PFMEA：焊点强度探测度由 4 调整为 3；在控制计划中新增定位销磨损点检项目与频次。', []],
@@ -343,13 +584,13 @@
       ]
     },
     ko: {
-      title: '8D 시정 조치 보고서 (데모 초안)',
-      sub: '케이스 K-01 · K Mobility(가상) · 시트 프레임 용접부 균열 · 버전 v3',
+      title: '8D 시정 조치 보고서 (정적 예시)',
+      sub: '케이스 K-01 · K Mobility(가상) · 시트 프레임 용접부 균열 · 예시 버전 v3',
       sections: [
-        ['D1 · 팀 구성', '8D 리더: 품질 엔지니어(데모); 팀원: 공정, 생산, 설비, 구매. 1차 회의 완료, 역할과 기한 확인.', ['E-01']],
+        ['D1 · 팀 구성', '예시: 8D 리더는 품질 엔지니어(데모), 팀원은 공정·생산·설비·구매 담당. 1차 회의 완료, 역할과 기한 확인.', ['E-01']],
         ['D2 · 문제 설명', '고객사 K Mobility(가상)는 후열 좌측 시트 프레임 용접부 균열 37건(이메일) / 검사 집계표 42건(불일치, 확인 필요)을 통보했습니다. 24시간 내 봉쇄, 48시간 내 초기 8D 제출을 요청했습니다.', ['E-01', 'E-02', 'E-03']],
         ['D3 · 봉쇄 조치', '재공품 및 출하 대기품(LOT-2612-A) 전수 선별, 고객사 재고 선별 지원, 동일 공정 지그 및 용접 파라미터 점검을 실시했습니다.', ['E-04']],
-        ['D4 · 근본 원인', '가설 H1(G3 승인 대기): 지그 위치결정 핀 마모로 용접 위치 편차 및 부분 미용착이 발생했습니다. 과거 8D와 공정 파라미터 이상을 근거로 하며, 핀 간격 실측 및 보전 기록으로 검증이 필요합니다.', ['E-06', 'E-05'], 'warn'],
+        ['D4 · 근본 원인', 'G3 승인 대기(예시): 지그 위치결정 핀 마모로 용접 위치 편차 및 부분 미용착이 발생했습니다. 과거 8D와 공정 파라미터 이상을 근거로 하며, 핀 간격 실측 및 보전 기록으로 검증이 필요합니다.', ['E-06', 'E-05'], 'warn'],
         ['D5 · 시정 조치', '① 지그 위치결정 핀 교체 및 정밀도 재확인; ② 핀 마모 점검 주기 단축; ③ 용접 전류 파라미터를 작업 전 점검 및 SPC로 관리.', []],
         ['D6 · 시행 및 검증', '대책 시행 후 3개 로트를 연속 추적하여 용접 외관 및 용접부 박리 강도를 검증하고 결과를 기록합니다.', []],
         ['D7 · 예방 조치', 'PFMEA 업데이트: 용접 강도 검출도 4 → 3; 관리계획서에 위치결정 핀 마모 점검 항목과 주기를 추가.', []],
@@ -357,13 +598,13 @@
       ]
     },
     en: {
-      title: '8D Corrective Action Report (Demo Draft)',
-      sub: 'Case K-01 · K Mobility (fictional) · Seat frame weld cracks · Version v3',
+      title: '8D Corrective Action Report (Static Sample)',
+      sub: 'Case K-01 · K Mobility (fictional) · Seat frame weld cracks · Sample version v3',
       sections: [
-        ['D1 · Team', '8D owner: quality engineer (demo); team: process, production, equipment, purchasing. Kickoff completed; roles and deadlines confirmed.', ['E-01']],
+        ['D1 · Team', 'Sample: 8D owner is the quality engineer (demo); team covers process, production, equipment and purchasing. Kickoff completed; roles and deadlines confirmed.', ['E-01']],
         ['D2 · Problem Description', 'Customer K Mobility (fictional) reported weld cracks on rear-left seat frames: 37 pcs (email) / 42 pcs (inspection summary) — conflict to be verified. 24h containment and initial 8D within 48h requested.', ['E-01', 'E-02', 'E-03']],
         ['D3 · Containment', '100% screening of WIP and shipment-hold lot LOT-2612-A; supporting customer inventory screening; checking the same welding station fixture and parameters.', ['E-04']],
-        ['D4 · Root Cause', 'Hypothesis H1 (pending G3): a worn fixture locating pin caused weld position offset and partial lack of fusion. Supported by the historical 8D and abnormal current readings; to be verified with measured pin clearance and maintenance records.', ['E-06', 'E-05'], 'warn'],
+        ['D4 · Root Cause', 'Pending G3 sign-off (sample): a worn fixture locating pin caused weld position offset and partial lack of fusion. Supported by the historical 8D and abnormal current readings; to be verified with measured pin clearance and maintenance records.', ['E-06', 'E-05'], 'warn'],
         ['D5 · Corrective Actions', '(1) Replace the locating pin and re-verify positioning accuracy; (2) shorten the pin wear inspection interval; (3) add welding current checks to the start-up checklist and SPC.', []],
         ['D6 · Validation', 'Track 3 consecutive lots after implementation; verify weld appearance and peel strength; record the results.', []],
         ['D7 · Prevention', 'Update PFMEA: weld strength detection 4 → 3; add locating pin wear checks (item and frequency) to the Control Plan.', []],
@@ -371,29 +612,494 @@
       ]
     }
   };
+  var LANG_NAMES = { zh: '中文', ko: '한국어', en: 'English' };
 
   var reportBody = $('#report-body');
-  function renderReport(lang) {
+
+  function renderStaticReport(lang) {
     var r = REPORTS[lang] || REPORTS.zh;
-    var html = '<div class="rp-head"><h4>' + r.title + '</h4><p>' + r.sub + '</p></div>';
+    if (!reportBody) return;
+    var html = '<div class="rp-head"><h4>' + esc(r.title) + '</h4><p>' + esc(r.sub) + '</p></div>';
     r.sections.forEach(function (sec) {
-      var refs = sec[2] ? sec[2].map(function (e) { return '<span class="ref' + (sec[3] === 'warn' ? ' warn-ref' : '') + '">[' + e + ']</span>'; }).join(' ') : '';
-      html += '<div class="rp-sec' + (lang === 'ko' ? ' ko' : '') + '"><h5>' + sec[0] + '</h5><p>' + sec[1] + ' ' + refs + '</p></div>';
+      var refs = sec[2] && sec[2].length
+        ? sec[2].map(function (e) { return '<span class="ref' + (sec[3] === 'warn' ? ' warn-ref' : '') + '">[' + esc(e) + ']</span>'; }).join(' ')
+        : '';
+      html += '<div class="rp-sec' + (lang === 'ko' ? ' ko' : '') + '"><h5>' + esc(sec[0]) + '</h5><p>' + esc(sec[1]) + (refs ? ' ' + refs : '') + '</p></div>';
     });
     reportBody.innerHTML = html;
   }
+
+  function secStatusBadge(sec) {
+    if (sec.id === 'D4') {
+      if (sec.status === 'signed') return '<span class="sec-status ok">G3 已签批（演示）</span>';
+      if (sec.status === 'pending_gate') return '<span class="sec-status warn">G3 未签批 · 根因未确认</span>';
+    }
+    return '';
+  }
+
+  function renderLiveReport(rep) {
+    if (!reportBody) return;
+    var html = '<div class="rp-head"><h4>' + esc(rep.title || '') + '</h4><p>' + esc(rep.subtitle || '') + '</p></div>';
+    (rep.sections || []).forEach(function (sec) {
+      var pending = sec.id === 'D4' && sec.status === 'pending_gate';
+      var refs = (sec.evidence_ids || []).map(function (id) {
+        if (!EV_SHORT[id]) return '';
+        return '<button class="ref ev-ref' + ((pending || sec.id === 'D4') ? ' warn-ref' : '') + '" type="button" data-ev="' + esc(id) + '" title="查看证据来源 ' + esc(id) + '">[' + esc(id) + ']</button>';
+      }).filter(Boolean).join(' ');
+      html += '<div class="rp-sec' + (rep.lang === 'ko' ? ' ko' : '') + '">' +
+        '<h5>' + esc(sec.heading || '') + secStatusBadge(sec) + '</h5>' +
+        '<p>' + esc(sec.content || '') + (refs ? ' ' + refs : '') + '</p>' +
+        '</div>';
+    });
+    reportBody.innerHTML = html;
+  }
+
+  function renderReportNotes(entry) {
+    if (!reportNotes) return;
+    if (!entry) {
+      reportNotes.hidden = true;
+      reportNotes.innerHTML = '';
+      return;
+    }
+    var rep = entry.report || {};
+    var gate = entry.gate || {};
+    var html = '<div class="ai-note-line ok"><b>✓ 服务端校验</b><span>D1–D8 八节完整；证据引用仅限 E-01–E-06；' +
+      (rep.g3_signed
+        ? 'G3 已签批（演示），D4 按所选根因写入并注明量产前须补齐证据。'
+        : '未经 G3 签批，D4 已强制为「根因未确认」。') + '</span></div>';
+    (rep.validation_notes || []).forEach(function (note) {
+      html += '<div class="ai-note-line warn"><b>!</b><span>' + esc(note) + '</span></div>';
+    });
+    html += '<div class="ai-note-line"><b>提示</b><span>' + esc(gate.note || '演示环境签批无登录鉴权。') + '</span></div>';
+    reportNotes.innerHTML = html;
+    reportNotes.hidden = false;
+  }
+
+  function syncReportMeta() {
+    var entry = state.reports[state.reportLang];
+    if (!entry || !entry.ai) {
+      if (reportAiMeta) { reportAiMeta.hidden = true; reportAiMeta.textContent = ''; }
+      return;
+    }
+    if (reportAiMeta) {
+      reportAiMeta.textContent = 'AI 调用：' + aiMetaText(entry.ai) + ' · 生成于 ' + fmtTime(entry.generatedAt) + (entry.generatedAt ? '' : '');
+      reportAiMeta.hidden = false;
+    }
+  }
+
+  function renderCurrentReport() {
+    var lang = state.reportLang;
+    var entry = state.reports[lang] || null;
+    if (entry) {
+      renderLiveReport(entry.report);
+      if (draftSub) draftSub.textContent = '未经 G4 签批 · AI 实时草稿';
+      if (draftStamp) draftStamp.classList.add('is-live');
+    } else {
+      renderStaticReport(lang);
+      if (draftSub) draftSub.textContent = '未经 G4 签批 · 静态示例';
+      if (draftStamp) draftStamp.classList.remove('is-live');
+    }
+    renderReportNotes(entry);
+    syncReportMeta();
+    syncReportButtonLabel();
+
+    if (state.reportNotice) {
+      setReportStatus(state.reportNotice.text, state.reportNotice.tone || 'warn');
+    } else if (entry) {
+      var gate = entry.gate || {};
+      setReportStatus(
+        '已生成 ' + (LANG_NAMES[lang] || lang) + ' AI 草稿（' + fmtTime(entry.generatedAt) + '）· ' +
+        (gate.g3_signed ? 'D4 按 G3 签批记录生成' : 'D4 保持「根因未确认」') +
+        '；证据角标可点回原文定位，切换语言后可分别生成并对照。',
+        'ok'
+      );
+    } else {
+      setReportStatus(defaultReportStatus(), '');
+    }
+  }
+
+  function syncReportButtonLabel() {
+    if (!btnAiReport) return;
+    var live = isLive();
+    if (!live) {
+      btnAiReport.textContent = '生成当前语言 8D（在线版启用）';
+    } else if (state.busyKind === 'report') {
+      btnAiReport.textContent = '正在生成 8D 草稿…';
+    } else {
+      btnAiReport.textContent = '生成 ' + (LANG_NAMES[state.reportLang] || state.reportLang) + ' 8D（AI 实时）';
+    }
+  }
+
+  function invalidateReports(message) {
+    var had = state.reports && Object.keys(state.reports).length > 0;
+    state.reports = {};
+    state.reportNotice = had ? { text: message, tone: 'warn' } : null;
+    renderCurrentReport();
+  }
+
   $$('.lang').forEach(function (b) {
     b.addEventListener('click', function () {
+      if (state.busy) return;
+      var lang = b.getAttribute('data-lang');
+      if (lang === state.reportLang) return;
+      state.reportLang = lang;
       $$('.lang').forEach(function (x) { x.classList.toggle('is-active', x === b); });
-      renderReport(b.getAttribute('data-lang'));
+      state.reportNotice = null;
+      renderCurrentReport();
     });
   });
-  renderReport('zh');
 
-  /* 导出按钮：预览版不提供真实导出 */
-  var exportBtn = $('#btn-export');
-  if (exportBtn) {
-    exportBtn.addEventListener('click', function () {});
-    exportBtn.title = '预览版不提供导出；正式版在完成 G4 签批后启用 DOCX 导出';
+  /* ------------------------------------------------------------------
+   * 7. 调用账本（实时读取 / 静态示例）
+   * ------------------------------------------------------------------ */
+  function applyLedgerSummary(summary) {
+    if (!summary) return;
+    setText('#st-calls', String(summary.calls || 0));
+    setText('#st-tokens', fmtTokens(summary.total_tokens));
+    setText('#st-cost', fmtCny(summary.cost_est_cny));
+    setText('#st-latency', fmtSec(summary.total_latency_ms));
+    setText('#mini-calls', String(summary.calls || 0));
+    setText('#mini-tokens', fmtTokens(summary.total_tokens));
+    setText('#mini-cost', fmtCny(summary.cost_est_cny));
+    setText('#mini-ledger-label', '模型账本（实时）');
+    setText('#mini-note', '全部 AI 调用经 OpenCSG 网关；每次尝试（含失败、重试与降级）写入账本，成本为按配置价目估算。');
   }
+
+  function renderLedger(data) {
+    var entries = data.entries || [];
+    var summary = data.summary || {};
+    var limits = data.limits || {};
+    state.ledgerLoaded = true;
+    applyLedgerSummary(summary);
+
+    setText('#ledger-tag', '实时账本 · 实测');
+    var badge = $('#ledger-badge');
+    if (badge) { badge.textContent = '实时账本'; badge.classList.remove('is-offline'); }
+    setText('#ledger-source-text',
+      '实时账本 · 今日 ' + (summary.today_calls || 0) + ' / ' + (limits.daily_call_budget || '—') + ' 次 · 今日 ' +
+      fmtTokens(summary.today_tokens) + ' / ' + fmtTokens(limits.daily_token_budget || 0) + ' tokens · 失败 ' + (summary.errors || 0) +
+      ' 次 · 平均延迟 ' + fmtSec(summary.avg_latency_ms) + '（UTC ' + (summary.today || '') + '）');
+    setText('#ledger-note', '上表为服务端实时账本（失败、重试与降级每一次尝试均入账）：仅保存脱敏元数据，不含 Prompt 全文、客户原文或密钥；成本按配置价目估算，非平台账单。' + (data.notice ? '' : ''));
+
+    var tbody = $('#ledger-tbody');
+    if (!tbody) return;
+    if (!entries.length) {
+      tbody.innerHTML = '<tr><td class="ledger-empty" colspan="8">暂无调用记录：点击 D4 面板「生成 D4 假设（AI 实时）」或 8D 面板「生成当前语言 8D（AI 实时）」开始第一次真实调用。</td></tr>';
+      return;
+    }
+    var rows = entries.slice(-20).reverse().map(function (e) {
+      var ok = e.status === 'success';
+      var roleText = e.role === 'REASONING' ? 'REASON' : (e.role === 'FAST' ? 'FAST' : String(e.role || '-'));
+      var roleClass = e.role === 'REASONING' ? 'role role-reason' : 'role';
+      var stage = esc(e.stage || '-');
+      if (!ok && e.error_code) stage += '<small class="cell-sub err">' + esc(e.error_code) + '</small>';
+      var statusHtml = ok
+        ? '<span class="state state-ok">成功</span>'
+        : '<span class="state state-err" title="' + esc(e.error_message || e.error_code || '调用失败') + '">失败</span>';
+      return '<tr>' +
+        '<td class="mono">' + esc(String(e.seq != null ? e.seq : '')) + '</td>' +
+        '<td>' + stage + '</td>' +
+        '<td><span class="' + roleClass + '" title="模型：' + esc(e.model || '-') + '">' + esc(roleText) + '</span></td>' +
+        '<td class="mono">' + esc(e.endpoint || '/v1/chat/completions') + '</td>' +
+        '<td class="mono">' + esc(fmtTokens(e.total_tokens)) + '</td>' +
+        '<td class="mono">' + esc(fmtSec(e.latency_ms)) + '</td>' +
+        '<td class="mono">' + esc(fmtCny(e.cost_est)) + '</td>' +
+        '<td>' + statusHtml + '</td>' +
+        '</tr>';
+    }).join('');
+    tbody.innerHTML = rows;
+  }
+
+  function loadLedger(silent) {
+    if (!isLive() || state.ledgerLoading) return;
+    state.ledgerLoading = true;
+    if (!state.ledgerLoaded) setText('#ledger-source-text', '正在读取实时账本…');
+    syncButtons();
+    callApi('api/ledger?limit=60').then(function (data) {
+      renderLedger(data);
+    }).catch(function (err) {
+      setText('#ledger-source-text', '账本读取失败：' + ((err && err.message) || '未知错误') + '（保留上次结果）');
+    }).then(function () {
+      state.ledgerLoading = false;
+      syncButtons();
+    });
+  }
+
+  function renderLedgerOffline() {
+    var badge = $('#ledger-badge');
+    if (badge) { badge.textContent = '示例'; badge.classList.add('is-offline'); }
+    setText('#ledger-tag', '示例账本 · 非实测');
+    setText('#ledger-source-text', '示例账本（非实测）；在线 AI 版连接后显示实时调用记录。');
+    setText('#ledger-note', '上表为界面示例值（非实测），用于展示账本形态；在线 AI 版的每行由网关响应实时写入，导出脱敏 CSV，不含 Prompt 原文、客户原文或密钥。');
+    setText('#mini-ledger-label', '模型账本（示例）');
+    setText('#mini-note', '全部 AI 环节经 OpenCSG 网关；模型角色由环境变量配置。在线后显示实时账本。');
+    if (linkLedgerCsv) {
+      linkLedgerCsv.removeAttribute('href');
+      linkLedgerCsv.removeAttribute('download');
+      linkLedgerCsv.classList.add('is-disabled');
+      linkLedgerCsv.setAttribute('aria-disabled', 'true');
+      linkLedgerCsv.title = '在线版可用';
+      linkLedgerCsv.textContent = '导出 CSV（在线版）';
+    }
+  }
+
+  if (btnLedgerRefresh) {
+    btnLedgerRefresh.addEventListener('click', function () { loadLedger(false); });
+  }
+
+  /* ------------------------------------------------------------------
+   * 8. 按钮状态与 API 调用
+   * ------------------------------------------------------------------ */
+  function syncButtons() {
+    var live = isLive();
+    if (btnAiD4) {
+      btnAiD4.disabled = !live || state.busy;
+      btnAiD4.textContent = !live
+        ? '生成 D4 假设（在线版启用）'
+        : (state.busyKind === 'd4' ? '正在生成 D4 假设…' : '生成 D4 假设（AI 实时）');
+      btnAiD4.classList.toggle('is-loading', state.busyKind === 'd4');
+    }
+    if (btnAiReport) {
+      btnAiReport.disabled = !live || state.busy;
+      btnAiReport.classList.toggle('is-loading', state.busyKind === 'report');
+      syncReportButtonLabel();
+    }
+    if (btnLedgerRefresh) {
+      btnLedgerRefresh.disabled = !live || state.busy || state.ledgerLoading;
+      btnLedgerRefresh.textContent = !live
+        ? '刷新账本（在线版启用）'
+        : (state.ledgerLoading ? '正在刷新账本…' : '刷新账本');
+      btnLedgerRefresh.classList.toggle('is-loading', state.ledgerLoading);
+    }
+    if (g3Btn) g3Btn.disabled = state.busy || !state.picked || state.g3Signed || state.g3Gap;
+    if (gapBtn) gapBtn.disabled = state.busy || state.g3Gap;
+    $$('.hyp-pick').forEach(function (b) { b.disabled = state.busy; });
+    $$('.lang').forEach(function (b) { b.disabled = state.busy; });
+  }
+
+  function callApi(path, options) {
+    options = options || {};
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 185000) : null;
+    var headers = { Accept: 'application/json' };
+    var init = { method: options.method || 'GET', headers: headers, cache: 'no-store' };
+    if (options.body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(options.body);
+    }
+    if (controller) init.signal = controller.signal;
+    return fetch(path, init).then(function (resp) {
+      if (timer) clearTimeout(timer);
+      return resp.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+        if (!resp.ok || !data || data.ok === false) {
+          var info = (data && data.error) || {};
+          var err = new Error(info.message || ('请求失败（HTTP ' + resp.status + '）'));
+          err.code = info.code || ('http_' + resp.status);
+          err.status = resp.status;
+          throw err;
+        }
+        return data;
+      });
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      if (err && err.name === 'AbortError') {
+        var timeoutErr = new Error('请求等待超过 185 秒；模型可能仍在处理，请稍后刷新账本或重试。');
+        timeoutErr.code = 'client_timeout';
+        throw timeoutErr;
+      }
+      throw new Error('无法连接在线 AI 服务，请检查网络后重试。');
+    });
+  }
+
+  /* ------------------------------------------------------------------
+   * 9. 实时 AI：D4 生成
+   * ------------------------------------------------------------------ */
+  function renderD4Notes(d4) {
+    if (!d4Notes) return;
+    var html = '';
+    if (d4.summary) html += '<div class="ai-note-line"><b>AI 摘要</b><span>' + esc(d4.summary) + '</span></div>';
+    html += '<div class="ai-note-line ok"><b>✓ 确定性校验</b><span>证据引用仅限 E-01–E-06；root_cause.status 强制为 proposed；无支持证据的假设已降为低置信；根因只能由工程师在 G3 签批。</span></div>';
+    (d4.validation_notes || []).forEach(function (note) {
+      html += '<div class="ai-note-line warn"><b>!</b><span>' + esc(note) + '</span></div>';
+    });
+    if (d4.confidence_note) html += '<div class="ai-note-line"><b>置信说明</b><span>' + esc(d4.confidence_note) + '</span></div>';
+    d4Notes.innerHTML = html;
+    d4Notes.hidden = false;
+  }
+
+  function applyD4Result(data) {
+    var list = (data.d4 && data.d4.hypotheses) || [];
+    state.hypotheses = list;
+    state.d4Id = data.d4_id || null;
+    state.picked = null;
+    state.g3Signed = false;
+    state.g3Gap = false;
+    resetGateResult();
+    if (hypsWrap) hypsWrap.innerHTML = list.map(renderHypHtml).join('');
+    updateWhy(list.length ? list[0].id : null);
+    renderD4Notes(data.d4 || {});
+    if (d4AiMeta) {
+      d4AiMeta.textContent = 'AI 调用：' + aiMetaText(data.ai) + ' · d4_id ' + (data.d4_id || '-') + ' · 生成于 ' + fmtTime(data.server_time);
+      d4AiMeta.hidden = false;
+    }
+    setD4Status(
+      '已生成 ' + list.length + ' 条带证据的根因假设（' + fmtTime(data.server_time) + '，模型 ' + ((data.ai && data.ai.model) || '-') +
+      '）。AI 输出仅为假设：请选择候选后由工程师在 G3 签批，或选择「证据不足」。',
+      'ok'
+    );
+    invalidateReports('D4 假设已更新：旧 8D 草稿已作废，请选择候选并（可选）签批后重新生成 8D。');
+    syncGateUI();
+    applyLedgerSummary(data.ledger);
+  }
+
+  function generateD4() {
+    if (!isLive() || state.busy) return;
+    state.busy = true;
+    state.busyKind = 'd4';
+    setD4Status('正在经 OpenCSG 网关生成 D4 根因假设与 5Why（约 20–40 秒）… 若 JSON 解析或校验失败，将自动修复重试 1 次；每次尝试都会写入账本。', 'warn');
+    syncButtons();
+    callApi('api/ai/d4', { method: 'POST', body: {} }).then(function (data) {
+      state.busy = false;
+      state.busyKind = '';
+      applyD4Result(data);
+      syncButtons();
+      loadLedger(true);
+    }).catch(function (err) {
+      state.busy = false;
+      state.busyKind = '';
+      var msg = 'D4 生成失败：' + ((err && err.message) || '未知错误');
+      setD4Status(msg + ' 当前仍显示之前的内容，未写入任何失败输出。', 'error');
+      syncGateUI();
+      loadLedger(true);
+    });
+  }
+
+  if (btnAiD4) btnAiD4.addEventListener('click', generateD4);
+
+  /* ------------------------------------------------------------------
+   * 10. 实时 AI：8D 生成
+   * ------------------------------------------------------------------ */
+  function generateReport() {
+    if (!isLive() || state.busy) return;
+    var lang = state.reportLang;
+    var payload = {
+      lang: lang,
+      g3_signed: !!state.g3Signed,
+      picked: state.g3Signed ? state.picked : null,
+      d4_id: state.d4Id || null
+    };
+    state.busy = true;
+    state.busyKind = 'report';
+    state.reportNotice = null;
+    setReportStatus('正在经 OpenCSG 网关生成 ' + (LANG_NAMES[lang] || lang) + ' 8D 草稿（约 20–40 秒）… 若 JSON 解析或校验失败，将自动修复重试 1 次；每次尝试都会写入账本。', 'warn');
+    syncButtons();
+    callApi('api/ai/report', { method: 'POST', body: payload }).then(function (data) {
+      state.busy = false;
+      state.busyKind = '';
+      state.reports[lang] = {
+        report: data.report,
+        ai: data.ai,
+        gate: data.gate,
+        generatedAt: data.server_time || new Date().toISOString()
+      };
+      state.reportNotice = null;
+      // 服务端校验优先：若所选假设不在服务端快照中，G3 会按未签批处理
+      if (data.gate && data.gate.requested_g3_signed && !data.gate.g3_signed && state.g3Signed) {
+        state.g3Signed = false;
+        state.g3Gap = false;
+        state.picked = null;
+        clearPickedUI();
+        syncGateUI();
+        state.reportNotice = {
+          text: '服务端校验：请求签批的根因编号不在当前假设集合中，已按「未签批」处理，D4 保持「根因未确认」。请重新选择候选并签批后再生成。',
+          tone: 'warn'
+        };
+      }
+      renderCurrentReport();
+      applyLedgerSummary(data.ledger);
+      syncButtons();
+      loadLedger(true);
+    }).catch(function (err) {
+      state.busy = false;
+      state.busyKind = '';
+      var msg = '8D 草稿生成失败：' + ((err && err.message) || '未知错误');
+      if (err && err.code === 'd4_snapshot_expired') {
+        msg += '（请回到 D4 面板重新点击「生成 D4 假设」，再重试 8D。）';
+      }
+      setReportStatus(msg + ' 当前仍显示之前的内容，未写入任何失败输出。', 'error');
+      syncButtons();
+      loadLedger(true);
+    });
+  }
+
+  if (btnAiReport) btnAiReport.addEventListener('click', generateReport);
+
+  /* ------------------------------------------------------------------
+   * 11. 启动：读取 /api/meta 决定在线或静态模式
+   * ------------------------------------------------------------------ */
+  function applyMeta(meta) {
+    var ai = (meta && meta.ai) || {};
+    if (!(ai.mode === 'live' && ai.configured)) {
+      applyOffline();
+      return;
+    }
+    state.mode = 'live';
+    state.meta = meta;
+    var version = meta.version || '0.2';
+    setBanner('live', '在线 AI 版 v' + version + ' · K-01 虚构数据',
+      'D4 根因假设与 8D 中 / 韩 / 英草稿由 OpenCSG 网关实时生成，经服务端证据校验；成本为估算，结果须工程师审核签批。');
+    if (d4Badge) { d4Badge.textContent = 'AI 实时'; d4Badge.classList.remove('is-offline'); }
+    if (reportBadge) { reportBadge.textContent = 'AI 实时'; reportBadge.classList.remove('is-offline'); }
+
+    if (linkLedgerCsv) {
+      linkLedgerCsv.href = 'api/ledger.csv';
+      linkLedgerCsv.setAttribute('download', '');
+      linkLedgerCsv.classList.remove('is-disabled');
+      linkLedgerCsv.removeAttribute('aria-disabled');
+      linkLedgerCsv.title = '下载脱敏 CSV（实时账本）';
+      linkLedgerCsv.textContent = '导出脱敏 CSV';
+    }
+    setD4Status(defaultD4Status(), '');
+    renderCurrentReport();
+    syncGateUI();
+    loadLedger(true);
+  }
+
+  function applyOffline() {
+    state.mode = 'offline';
+    state.meta = null;
+    state.reports = {};
+    state.reportNotice = null;
+    state.hypotheses = null;
+    state.d4Id = null;
+    setBanner('offline', '静态演示 v0.2 · K-01 虚构数据',
+      '未连接在线 AI 后端：当前仅展示静态示例（D4 / 8D 非实时生成）；在线 AI 版部署后自动启用。');
+    if (d4Badge) { d4Badge.textContent = '离线示例'; d4Badge.classList.add('is-offline'); }
+    if (reportBadge) { reportBadge.textContent = '离线示例'; reportBadge.classList.add('is-offline'); }
+    if (d4AiMeta) d4AiMeta.hidden = true;
+    if (reportAiMeta) reportAiMeta.hidden = true;
+    if (d4Notes) { d4Notes.hidden = true; d4Notes.innerHTML = ''; }
+    setD4Status(defaultD4Status(), '');
+    renderCurrentReport();
+    renderLedgerOffline();
+    syncGateUI();
+  }
+
+  function init() {
+    // 初始渲染：静态报告 + 面板状态（在线模式在 /api/meta 返回后切换）
+    if (reportBody && !reportBody.innerHTML) renderStaticReport(state.reportLang);
+    renderCurrentReport();
+    syncButtons();
+    fetch('api/meta', { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('meta HTTP ' + resp.status);
+        return resp.json();
+      })
+      .then(function (meta) { applyMeta(meta); })
+      .catch(function () { applyOffline(); });
+  }
+
+  init();
 })();

@@ -119,23 +119,53 @@
 
 ---
 
-## 七、代码仓库与自动部署（预览版 v0.1）
+## 七、代码仓库与自动部署（在线 AI 预览版 v0.2.0）
 
 | 项 | 值 |
 |---|---|
 | GitHub 仓库（公开） | `https://github.com/yigenfeng0707-netizen/ironproof`（默认分支 `main`；因私有仓库 Actions 被计费拦截，已转为 public） |
-| 魔搭创空间（公开 · 主演示） | `https://www.modelscope.cn/studios/gsym236998/ironproof`（Docker 类型，免费硬件 `platform/2v-cpu-8g-mem`，状态 Running；直连地址 `https://gsym236998-ironproof.ms.show`） |
-| GitHub Pages（备用演示） | `https://yigenfeng0707-netizen.github.io/ironproof/`（仅静态页，不含后端 `/healthz` 等） |
-| 可部署入口 | `studio/`（`Dockerfile` + `app/`：FastAPI + 静态单页） |
-| 自动部署 | `.github/workflows/deploy-modelscope.yml`：push `main`（`studio/**`）或手动触发 → 预检/密钥扫描 → 本地冒烟（uvicorn `:7860`）→ 同步 `studio/` 到创空间 Git 仓库 `master` → OpenAPI 触发部署 → 轮询至 `Running`；`.github/workflows/deploy-pages.yml` 负责发布静态页 |
-| 实测记录（2026-12-24） | Actions run #3 全绿：密钥扫描、编译、FastAPI 冒烟、同步、部署、轮询至 Running 均通过；线上 `GET /healthz` 返回 `{"status":"ok","service":"ironproof-preview","version":"0.1.0"}`，`/` 与 `/static/app.js` 均 200 |
+| 魔搭创空间（公开 · 主演示） | `https://www.modelscope.cn/studios/gsym236998/ironproof`（Docker 类型，免费硬件 `platform/2v-cpu-8g-mem`；直连地址 `https://gsym236998-ironproof.ms.show`） |
+| GitHub Pages（备用演示） | `https://yigenfeng0707-netizen.github.io/ironproof/`（仅静态页；无后端时自动降级为静态示例并禁用 AI 按钮/账本刷新） |
+| 可部署入口 | `studio/`（`Dockerfile` + `app/`：FastAPI + 单页前端 + 在线 AI 服务端模块） |
+| 自动部署 | `.github/workflows/deploy-modelscope.yml`：push `main`（`studio/**`）或手动触发 → 密钥扫描 + `compileall` → 本地冒烟（离线模式启动 uvicorn `:7860`，断言 `0.2.0`/`offline`/`/api/ledger`/AI 接口安全返回 `503 not_configured`）→ 同步 `studio/` 到创空间 Git 仓库 `master` → OpenAPI 触发部署 → 轮询至 `Running`；`.github/workflows/deploy-pages.yml` 负责发布静态页 |
+| 线上实测记录（v0.1，2026-12-24） | Actions run #3 全绿；线上 `/healthz` 返回 `{"status":"ok","service":"ironproof-preview","version":"0.1.0"}` |
+| 线上实测记录（v0.2.0） | 见本节末尾「v0.2.0 上线回填」 |
 
-**预览版 v0.1 边界（如实声明）**
+**v0.2.0 新增：在线 AI 实时调用 OpenCSG 网关**
 
-- 页面展示的是**可点击的静态演示**（虚构案件 K-01：K Mobility（虚构）、座椅骨架焊缝开裂、37 件 vs 42 件证据冲突、D4 三假设 + G3 签批、8D 中/韩/英预览、调用账本示例）。
-- 已接入：FastAPI 路由（`/`、`/healthz`、`/api/meta`、`/static/*`）、Docker 镜像（监听 `0.0.0.0:7860`）、GitHub Actions 自动部署。
-- 未接入：OpenCSG 网关实时模型调用、文件解析、DOCX 导出、数据库；正式版按 `02_冠军产品SPEC_IronProof.md` FR-01~08 实现并公示实测评测结果。
-- 合规：`studio/` 不含任何密钥；模型 Key 仅通过平台环境变量/密钥注入；演示数据均为虚构。
+- **D4 根因假设 + 5Why 预演**：页面按钮触发 `POST /api/ai/d4`，经 OpenCSG 网关（`{OPENCSG_BASE_URL}/chat/completions`）实时生成 3–4 条 5M1E 假设、支持/相反证据、验证方式、证据缺口与 5Why；返回 `d4_id`（服务端快照，保留最近 32 份）。
+- **8D 草稿（中 / 韩 / 英）**：`POST /api/ai/report` 只接收 `lang / g3_signed / picked / d4_id` 四个受控字段；带 `d4_id` 时只用服务端校验后的假设快照；D1–D8 八节完整草稿 + 证据角标（可点回原文定位）。
+- **确定性校验 `validate_claims`（服务端，不信任模型）**：只接受合法 JSON 对象，解析/校验失败带错误原因修复重试 1 次，仍失败返回 `502 output_invalid` 且不保存结果；未知证据 ID 剔除并记录；无有效支持证据的假设强制降为低置信；根因状态强制 `proposed`；5Why 每层必须有有效证据且遇 `gap=true` 立即截断；未经 G3 签批（或所选 `picked` 不在当前假设集合）时 D4 强制为「根因未确认」待签批文本，签批后才写入所选假设与签批后缀。
+- **调用账本**：每次网关尝试（含失败/重试/降级/修复重试）都入账——模型、角色、阶段、tokens（含推理）、耗时、`finish_reason`、`trace_id`、`attempt`/`attempt_in_model`/`fallback_index`/`error_code`、估算成本；不含 Prompt 全文、证据原文、客户原文或 Key；页面可刷新，`GET /api/ledger.csv` 导出脱敏 CSV（UTF-8 BOM）。
+- **网关适配加固**：`OPENCSG_BASE_URL` 缺 `/v1` 自动补齐；429/5xx/408/超时/网络错误重试（默认 2 次，1s/3s 退避）；失败按角色链路降级（REASONING ↔ FAST，仅已配置模型）；401/403 不重试；`finish_reason=length` 记 `truncated` 失败但保留 usage 入账；单请求超时 90s + 总时限 `+45s`，避免重试/降级把请求拖过前端与平台反代超时。
+- **护栏**：每 IP 滑动窗口限流（默认 12 次 / 600 秒）+ 每日全局预算（默认 400,000 tokens / 120 次调用，UTC 日）；超限 `429` 带 `Retry-After`；未配置时 AI 接口 `503 not_configured`；所有 API 响应 `Cache-Control: no-store`；Key 仅从环境变量/平台密钥读取，脱敏 `***`，不入日志/账本/前端。
+- **离线降级**：无后端或未配置环境变量时，`/api/meta` 返回 `ai.mode=offline`，前端自动切静态示例并禁用 AI 按钮与账本刷新；GitHub Pages 即为此模式。
+
+**模型角色与实测结论（2026-12-25）**
+
+- 角色化环境变量：`OPENCSG_MODEL_FAST`（快速/降级）、`OPENCSG_MODEL_REASONING`（D4 / 8D 深度生成）；模型名只放环境变量，代码不硬编码供应商/模型 ID。
+- 实测 `deepseek-v4-pro` 做 D4 时推理输出过长（>8k completion tokens、单次 >110s），默认 90s 超时下不可用；当前演示环境两角色均配置 `deepseek-v4.1-flash-1214`（仍互为降级角色），`OPENCSG_D4_MAX_TOKENS=6144`、`OPENCSG_REPORT_MAX_TOKENS=8192`（英语/韩语 8D 在 6144 时曾被截断，8192 成功）。
+- **本机直连 OpenCSG 网关实测（Windows + Python 3.11，`deepseek-v4.1-flash-1214`）**：
+
+| 场景 | HTTP | 耗时 | Tokens（输入 / 输出，含推理） | 估算成本 | 结果 |
+|---|---|---|---|---|---|
+| D4 假设 + 5Why | 200 | 24.2s | 6,077（1,881 / 4,196，推理 1,789） | ¥0.0373 | 4 条假设，`root_cause=proposed` |
+| 8D 中文（未签批） | 200 | 21.0s | 6,550（2,878 / 3,672，推理 2,401） | ¥0.0351 | D4 强制「根因未确认」 |
+| 8D 中文（G3 签批 H2） | 200 | 27.8s | 7,737（2,873 / 4,864，推理 3,397） | ¥0.0447 | D4 写入 H2 + 签批后缀 + 证据 |
+| 8D 韩语（G3 签批 H2） | 200 | 42.2s | 9,125（2,882 / 6,243，推理 3,968） | ¥0.0557 | D1–D8 完整，韩语 |
+| 8D 英语（G3 签批 H2） | 200 | 34.8s | 8,407（2,871 / 5,536，推理 3,612） | ¥0.0500 | D1–D8 完整，英语 |
+| 5 次调用汇总 | — | 平均 30.0s | 37,896 | ¥0.2229 | 全部成功 |
+
+- 估算口径：输入 ¥2 / 输出 ¥8 每百万 tokens（可经 `OPENCSG_PRICE_INPUT_PER_M` / `OPENCSG_PRICE_OUTPUT_PER_M` 调整）；页面与账本均标注「估算」，以 OpenCSG 平台账单为准。
+- **无头 Edge（1440×1000，CDP）端到端验证**：在线横幅 → 生成 D4（4 条动态假设，3 条 5Why 止于证据缺口）→ 选 H1 并 G3 签批（此前草稿作废）→ 中文 8D（D4 显示「G3 已签批（演示）」）→ 韩语 8D（8 节）→ 切回中文显示已生成草稿 → 账本 3 行实时刷新与 CSV 链接；全程无 console error；截图核对 D4 / 报告 / 账本三面板无布局错位。
+- **自动化检查**：校验/门禁/修复重试/关键词脱敏/重试/降级/截断/限流/预算/离线拒绝等单测全部通过；API 集成检查 31 项全部通过（404/静态资源、meta 无 Key、9 种非法输入 422、未知 `d4_id` 409、账本/CSV 脱敏且不含 Prompt 与证据原文）。
+
+**v0.2.0 边界（如实声明）**
+
+- 演示案件为**虚构** K-01（K Mobility（虚构）、座椅骨架焊缝开裂、37 件 vs 42 件数量冲突、E-01~E-06 证据）；AI 输出为**草稿**，不替代具备资质人员的审核签批。
+- 已接入：FastAPI 全部端点、OpenCSG 网关实时 D4 / 8D 调用、服务端确定性校验与 G3 门禁、调用账本与 CSV、限流/预算护栏、Docker 镜像（`0.0.0.0:7860`）、GitHub Actions 自动部署、GitHub Pages 离线降级。
+- 未接入（正式版范围）：真实文件解析（PDF/Excel/图片 OCR）、DOCX 导出、数据库、多租户、登录鉴权与真实签批审计（当前 G3 为页面按钮状态，响应 `gate.note` 已标注）；正式版按 `02_冠军产品SPEC_IronProof.md` FR-01~08 实现。
+- 合规：`studio/` 不含任何密钥；`OPENCSG_API_KEY` 通过魔搭创空间 `/secrets` 注入，其余通过 `/variables` 注入；模型 Key 不写日志、不写账本、不回传前端；演示数据均为虚构。
 
 **GitHub 仓库已配置的 Actions 变量/密钥**
 
@@ -143,6 +173,10 @@
 |---|---|---|
 | `MODELSCOPE_STUDIO` | Variable | `gsym236998/ironproof`（魔搭用户名以 `/openapi/v1/users/me` 实测为准） |
 | `MODELSCOPE_TOKEN` | Secret | 魔搭访问令牌（已写入仓库 Secret，值不入库、不回显） |
+
+**v0.2.0 线上回填（待部署后更新）**
+
+- 部署后在此回填：Actions run 编号与结果、线上 `/api/meta`（`version=0.2.0`、`ai.mode=live`、`model_check`）、线上真实 D4 / 8D（中/韩/英）耗时与 tokens、账本汇总、Pages 离线降级确认。
 
 **本地预览（无 Python/Docker 时的等价检查）**
 

@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>铁证 IronProof · 汽配产业证据驱动 8D 质量智能体（预览版）</title>
-  <meta name="description" content="铁证 IronProof —— 面向汽配产业的证据驱动 8D 质量智能体。每条事实都能点回证据，每个根因都由工程师拍板。">
+  <title>铁证 IronProof · 汽配产业证据驱动 8D 质量智能体（在线 AI 预览版 v0.2）</title>
+  <meta name="description" content="铁证 IronProof —— 面向汽配产业的证据驱动 8D 质量智能体。每条事实都能点回证据，每个根因都由工程师拍板；D4 与 8D 草稿经 OpenCSG 网关实时生成。">
   <meta name="theme-color" content="#0E1116">
   <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="static/styles.css">
 </head>
 <body>
-  <div class="preview-bar" role="note">
+  <div class="preview-bar" id="preview-bar" role="note">
     <span class="preview-dot" aria-hidden="true"></span>
-    <strong>预览版 v0.1</strong>
-    <span>当前为静态演示界面，展示虚构数据 K-01；AI 实时调用与后端接入中。</span>
+    <strong id="preview-bar-title">预览版 v0.2</strong>
+    <span id="preview-bar-text">静态示例 · 虚构数据 K-01；正在检测在线 AI 服务…</span>
   </div>
 
   <header class="site-header">
@@ -198,7 +198,7 @@
       <div class="wrap">
         <p class="kicker">03 / K-01 案件工作台（可交互预览）</p>
         <h2 class="section-title">5 个文件，一封韩文客诉，<br>变成一份有证据的 8D。</h2>
-        <p class="lead">下面的界面是<strong>可点击的演示预览</strong>：切换阶段、点击蓝色证据角标查看原文定位、在 D4 选择根因或点击「证据不足」。所有内容为虚构示例，AI 实时调用与导出在正式版接入。</p>
+        <p class="lead">下面的界面是<strong>可点击的演示工作台</strong>：切换阶段、点击蓝色证据角标查看原文定位；在线 AI 版可一键让 OpenCSG 网关实时生成 D4 根因假设，并按当前 G3 签批状态实时起草中 / 韩 / 英 8D 草稿，再由工程师在 G3 签批。案件数据均为虚构示例，AI 输出经服务端证据校验后才展示。</p>
 
         <div class="wb" aria-label="K-01 案件工作台演示">
           <div class="wb-top">
@@ -340,8 +340,18 @@
               <div class="panel" data-panel="rootcause">
                 <div class="panel-head">
                   <div><h3>D4 根因分析</h3><p>AI 只给带证据的假设；根因由工程师在 G3 选定并签批</p></div>
-                  <span class="tag">0 条已定根因</span>
+                  <span class="tag" id="d4-tag">示例假设 · 0 条已定根因</span>
                 </div>
+
+                <div class="ai-bar" id="d4-ai-bar">
+                  <div class="ai-bar-info">
+                    <span class="ai-badge" id="d4-ai-badge">AI 实时</span>
+                    <span class="ai-status-text" id="d4-ai-status">正在检测在线 AI 服务…</span>
+                  </div>
+                  <button class="btn btn-signal btn-sm" type="button" id="btn-ai-d4" disabled>生成 D4 假设（AI 实时）</button>
+                </div>
+                <p class="ai-meta mono" id="d4-ai-meta" hidden></p>
+                <div class="ai-notes" id="d4-notes" hidden></div>
 
                 <div class="hyps" id="hyps">
                   <article class="hyp" data-hyp="H1">
@@ -399,17 +409,30 @@
               <!-- PANEL: REPORT -->
               <div class="panel" data-panel="report">
                 <div class="panel-head">
-                  <div><h3>8D 报告预览</h3><p>FACT 角标对应文末《证据索引》；签批前保持 DRAFT 水印</p></div>
-                  <div class="lang-switch" role="tablist" aria-label="报告语言">
-                    <button type="button" class="lang is-active" data-lang="zh">中文</button>
-                    <button type="button" class="lang" data-lang="ko">한국어</button>
-                    <button type="button" class="lang" data-lang="en">EN</button>
+                  <div><h3>8D 报告预览</h3><p>证据角标可点回原文定位；签批前保持 DRAFT 水印</p></div>
+                  <div class="report-head-actions">
+                    <button class="btn btn-signal btn-sm" type="button" id="btn-ai-report" disabled>生成当前语言 8D（AI 实时）</button>
+                    <div class="lang-switch" role="tablist" aria-label="报告语言">
+                      <button type="button" class="lang is-active" data-lang="zh">中文</button>
+                      <button type="button" class="lang" data-lang="ko">한국어</button>
+                      <button type="button" class="lang" data-lang="en">EN</button>
+                    </div>
                   </div>
                 </div>
+
+                <div class="ai-bar" id="report-ai-bar">
+                  <div class="ai-bar-info">
+                    <span class="ai-badge" id="report-ai-badge">AI 实时</span>
+                    <span class="ai-status-text" id="report-ai-status">正在检测在线 AI 服务…</span>
+                  </div>
+                </div>
+                <p class="ai-meta mono" id="report-ai-meta" hidden></p>
+
                 <div class="report" id="report">
                   <div class="report-doc" id="report-body"></div>
                   <div class="report-side">
-                    <div class="draft-stamp">DRAFT<small>未经 G4 签批 · 示例</small></div>
+                    <div class="draft-stamp" id="draft-stamp">DRAFT<small id="draft-sub">未经 G4 签批 · 静态示例</small></div>
+                    <div class="ai-notes" id="report-notes" hidden></div>
                     <h4>证据索引</h4>
                     <ol class="ev-index">
                       <li><b>E-01</b> k01_complaint.eml · 正文第 2 段</li>
@@ -431,18 +454,25 @@
               <div class="panel" data-panel="ledger">
                 <div class="panel-head">
                   <div><h3>调用账本与评测门槛</h3><p>全部模型调用只走 OpenCSG 网关；每次调用、Token、延迟、成本可审计</p></div>
-                  <span class="tag">示例账本 · 非实测</span>
+                  <span class="tag" id="ledger-tag">示例账本 · 非实测</span>
+                </div>
+                <div class="ledger-toolbar">
+                  <div class="ledger-source"><span class="ai-badge is-offline" id="ledger-badge">示例</span><span id="ledger-source-text">示例账本（非实测）；在线版连接后自动显示实时调用记录。</span></div>
+                  <div class="ledger-actions">
+                    <button class="btn btn-outline btn-xs" type="button" id="btn-ledger-refresh" disabled>刷新账本</button>
+                    <a class="btn btn-outline btn-xs is-disabled" id="link-ledger-csv" aria-disabled="true" title="在线版可用">导出 CSV（在线版）</a>
+                  </div>
                 </div>
                 <div class="ledger-stats">
-                  <div><span>调用次数</span><b class="mono">6</b></div>
-                  <div><span>Tokens</span><b class="mono">62k</b></div>
-                  <div><span>估算成本</span><b class="mono">¥1.32</b></div>
-                  <div><span>总耗时</span><b class="mono">51s</b></div>
+                  <div><span>调用次数</span><b class="mono" id="st-calls">6</b></div>
+                  <div><span>Tokens</span><b class="mono" id="st-tokens">62k</b></div>
+                  <div><span>估算成本</span><b class="mono" id="st-cost">¥1.32</b></div>
+                  <div><span>总耗时</span><b class="mono" id="st-latency">51s</b></div>
                 </div>
                 <div class="table-wrap">
                   <table class="ledger-table">
                     <thead><tr><th>#</th><th>阶段</th><th>模型角色</th><th>端点</th><th>Tokens</th><th>延迟</th><th>估算</th><th>状态</th></tr></thead>
-                    <tbody>
+                    <tbody id="ledger-tbody">
                       <tr><td>1</td><td>案件卡抽取</td><td><span class="role">FAST</span></td><td class="mono">/v1/chat/completions</td><td class="mono">9.8k</td><td class="mono">6.2s</td><td class="mono">¥0.12</td><td><span class="state state-ok">成功</span></td></tr>
                       <tr><td>2</td><td>韩文邮件翻译</td><td><span class="role">FAST</span></td><td class="mono">/v1/chat/completions</td><td class="mono">6.1k</td><td class="mono">4.8s</td><td class="mono">¥0.08</td><td><span class="state state-ok">成功</span></td></tr>
                       <tr><td>3</td><td>知识库检索 · 向量</td><td><span class="role">EMBED</span></td><td class="mono">/v1/embeddings</td><td class="mono">2.4k</td><td class="mono">1.1s</td><td class="mono">¥0.02</td><td><span class="state state-ok">成功</span></td></tr>
@@ -452,7 +482,7 @@
                     </tbody>
                   </table>
                 </div>
-                <p class="tiny">上表为界面示例值（与 SPEC Demo 脚本一致），用于展示账本形态；正式版的每行由网关响应实时写入，导出脱敏 CSV，不含 Prompt 原文、客户原文或密钥。</p>
+                <p class="tiny" id="ledger-note">上表为界面示例值（非实测），用于展示账本形态；在线 AI 版的每行由网关响应实时写入，导出脱敏 CSV，不含 Prompt 原文、客户原文或密钥。</p>
 
                 <h4 class="sub-h">验收门槛（正式版以实测为准）</h4>
                 <div class="thresholds">
@@ -486,9 +516,9 @@
                 <p class="tiny">签批只代表人工确认，不替代 IATF 16949 体系与客户审核。</p>
               </div>
               <div class="aside-card aside-ledger">
-                <div class="side-label">模型账本（示例）</div>
-                <div class="mini-ledger"><b class="mono">6</b><span>次调用</span><b class="mono">62k</b><span>tokens</span><b class="mono">¥1.32</b><span>估算</span></div>
-                <p class="tiny">全部 AI 环节经 OpenCSG 网关；模型角色由环境变量配置。</p>
+                <div class="side-label" id="mini-ledger-label">模型账本（示例）</div>
+                <div class="mini-ledger"><b class="mono" id="mini-calls">6</b><span>次调用</span><b class="mono" id="mini-tokens">62k</b><span>tokens</span><b class="mono" id="mini-cost">¥1.32</b><span>估算</span></div>
+                <p class="tiny" id="mini-note">全部 AI 环节经 OpenCSG 网关；模型角色由环境变量配置。在线后显示实时账本。</p>
               </div>
             </aside>
           </div>
@@ -598,7 +628,7 @@
         <span class="brand-mark" aria-hidden="true">证</span>
         <span class="brand-text"><strong>铁证</strong><em>IronProof</em></span>
       </div>
-      <p class="footer-disclaimer">预览版 v0.1 · 2026-12 开放引力 OPC 先锋挑战赛（盐城站）参赛作品。演示与测试数据均为虚构或经授权脱敏，仅用于产品预览；输出为质量辅助草稿，不替代具备资质人员的审核签批与第三方认证。生成式 AI 用于编码辅助、演示数据合成与文案润色，均经人工审核。当前版本尚未接入实时模型调用，正式版将全部经 OpenCSG 网关并公示调用账本与评测结果。</p>
+      <p class="footer-disclaimer">预览版 v0.2（在线 AI 版）· 2026-12 开放引力 OPC 先锋挑战赛（盐城站）参赛作品。演示与测试数据均为虚构或经授权脱敏，仅用于产品预览；输出为质量辅助草稿，不替代具备资质人员的审核签批与第三方认证。生成式 AI 用于编码辅助、演示数据合成与文案润色，均经人工审核。在线 AI 版的 D4 与 8D 草稿经 OpenCSG 网关实时调用环境变量所配置的模型生成，每次调用写入脱敏账本；页面成本为按配置价目估算，非平台账单。静态示例与实时生成内容在界面上明确区分。</p>
     </div>
   </footer>
 
