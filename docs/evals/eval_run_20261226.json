@@ -273,7 +273,7 @@
       "expected": "ZIP 完整、10 个部件、页眉/斜向 DRAFT、附录 A/B/C 与签批表",
       "metric": "Word 可打开结构通过",
       "passed": true,
-      "actual": "8D_K-01_zh_v1_20261226.docx (9826 bytes)"
+      "actual": "8D_K-01_zh_v1_20261226.docx (9828 bytes)"
     },
     {
       "id": "G-21",
@@ -377,7 +377,7 @@
       "expected": "含 attachment 文件名、Cache-Control: no-store，无 Key/Prompt",
       "metric": "敏感信息泄漏 = 0",
       "passed": true,
-      "actual": "attachment; filename=\"8D_K-01_zh_v1_20261226.docx\" (9826 bytes)"
+      "actual": "attachment; filename=\"8D_K-01_zh_v1_20261226.docx\" (9831 bytes)"
     }
   ]
 }

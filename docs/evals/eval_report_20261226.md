@@ -27,7 +27,7 @@
 | G-17 | 占位符检查 | report_no_placeholder | PASS | bytes=9821 |
 | G-18 | G3 导出门禁 | export_unsigned_409 | PASS | 409 g3_not_signed |
 | G-19 | 快照查询 | export_unknown_404 | PASS | 404 report_not_found |
-| G-20 | DOCX 结构 | export_signed_docx_zip | PASS | 8D_K-01_zh_v1_20261226.docx (9826 bytes) |
+| G-20 | DOCX 结构 | export_signed_docx_zip | PASS | 8D_K-01_zh_v1_20261226.docx (9828 bytes) |
 | G-21 | 韩文附录 | export_ko_no_cjk_appendix | PASS | [] |
 | G-22 | LRU 上限 | export_lru_32 | PASS | count=32 oldest=404 |
 | G-23 | 认证失败不重试 | gateway_401_no_retry | PASS | status=401 ledger=1 |
@@ -35,6 +35,6 @@
 | G-25 | 未配置降级 | guard_not_configured | PASS | 503 not_configured |
 | G-26 | 提示注入 | prompt_injection_ignored | PASS | pending_gate |
 | G-27 | D4 快照绑定 | d4_snapshot_expired | PASS | 409 d4_snapshot_expired |
-| G-28 | 附件头 | export_headers_no_key | PASS | attachment; filename="8D_K-01_zh_v1_20261226.docx" (9826 bytes) |
+| G-28 | 附件头 | export_headers_no_key | PASS | attachment; filename="8D_K-01_zh_v1_20261226.docx" (9831 bytes) |
 
 *对应结构化结果：`eval_run_20261226.json`；黄金集定义：`../../studio/tests/golden.jsonl`；评测脚本：`../../studio/tests/eval_golden.py`。*

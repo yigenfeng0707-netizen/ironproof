@@ -224,7 +224,7 @@
       html:
         '<div class="pdf-card"><small>2025-08 · 历史 8D · 第 3 页</small><b>某车型后排座椅骨架焊缝虚焊</b><p><b>根因：</b>点焊夹具定位偏（定位销磨损），焊接位置偏移导致局部虚焊。<br><b>对策：</b>更换定位销；点检频次加倍；PFMEA 探测度调整。</p></div>' +
         '<div class="pdf-card"><small>2025-11 · 历史 8D · 第 2 页</small><b>靠背骨架焊点强度不足</b><p><b>根因：</b>电极帽磨损。<br><b>对策：</b>修磨周期缩短；电极帽寿命管理。</p></div>' +
-        '<div class="src-meta">定位键：page=3, paragraph=2 · 由知识库混合检索（向量 + 关键词 + rerank）召回，相似度 0.82 / 0.64（示例值）</div>'
+        '<div class="src-meta">定位键：page=3, paragraph=2 · 内置虚构相似历史案例（相似度 0.82 / 0.64 为演示值；向量与关键词检索列入正式版，非已调用 rerank）</div>'
     }
   };
 
@@ -237,14 +237,26 @@
     'E-06': '历史 8D · p.3'
   };
 
+  var EV_FILES = {
+    'E-01': 'static/demo/k01/k01_complaint.eml',
+    'E-02': 'static/demo/k01/k01_inspection.xlsx',
+    'E-03': 'static/demo/k01/k01_photos/photo_2.jpg',
+    'E-04': 'static/demo/k01/k01_photos/photo_3.jpg',
+    'E-05': 'static/demo/k01/k01_inspection.xlsx',
+    'E-06': 'static/demo/k01/k01_8d_history_2025.pdf'
+  };
+
   var srcViewer = $('#src-viewer');
   var evRows = $$('.ev-row');
 
   function renderEvidence(id) {
     var d = EVIDENCE[id];
     if (!d || !srcViewer) return;
+    var link = EV_FILES[id]
+      ? '<a class="src-dl" href="' + esc(EV_FILES[id]) + '" download title="下载虚构演示源文件，核对定位键">下载源文件 ↗</a>'
+      : '';
     srcViewer.innerHTML =
-      '<div class="src-head"><span class="mono">' + d.file + '</span><span class="src-kind">' + d.kind + '</span></div>' +
+      '<div class="src-head"><span class="mono">' + esc(d.file) + '</span><span class="src-kind">' + esc(d.kind) + '</span>' + link + '</div>' +
       '<div class="src-body">' + d.html + '</div>';
     evRows.forEach(function (r) {
       r.classList.toggle('is-active', r.getAttribute('data-ev') === id);

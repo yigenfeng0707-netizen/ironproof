@@ -100,6 +100,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 7860
   - `python -m unittest discover -s studio/tests -v`：8 项 PASS（中/韩/英签批导出包结构、字体与 DRAFT 水印、证据索引与签批记录表、37/42 冲突并列与内部标记净化、附录 B 非中文假设/类别/验证方式无未翻译中文残留及本地化字段生效、未签批/无效签批 409、未知快照 404、LRU 32 上限与导出确定性、D4 确认措辞门禁）。
   - 本地 HTTP 集成（伪造网关，无 Key）：`/api/meta` 0.3.0、未签批 409 `g3_not_signed`、中/韩/英签批 200 附件（`8D_K-01_{lang}_v1_YYYYMMDD.docx`）、错误 `picked` 409、非法 ID 404、输入 422、脱敏检查全部通过；导出不调用模型、不入账本。
   - **Microsoft Word 16.0 COM 实开验证**：中/韩/英签批稿与中文未签批渲染均 4 页正常打开（无修复提示），导出 PDF 后逐页视觉核对——页眉红色 `DRAFT · 未完成 G4 签批`、斜向 DRAFT 水印、D1–D8 与 `[E-xx]` 角标、附录 A 证据索引、附录 B 假设与签批记录、附录 C 声明、页码均正常；韩文 `Malgun Gothic` 与中文 `Microsoft YaHei` 无乱码、无 `{{placeholder}}`。
+- **K-01 虚构源文件包**：`studio/app/static/demo/k01/`（`.eml / .xlsx / 示意照片 / 3 页历史 8D PDF` + README 定位键对照表），证据抽屉每条证据可「下载源文件」核对；仍为内置虚构证据，不是真实上传解析。
 - **评测与测试记录（P0-3，2026-12-26）**：`studio/tests/golden.jsonl` 28 条黄金集 + `eval_golden.py` 离线确定性评测 **28/28 PASS**（`docs/evals/eval_report_20261226.md` / `eval_run_20261226.json`，不调用模型）；`docs/evals/test_records.md` 16 条结构化测试记录（含 T-08 6144 截断失败与 T-09 修复关闭）；`docs/evals/cost-note.md` 成本估算与预算护栏。面向质量结果的 30 条专家盲评仍待补齐。
 - 服务端校验/门禁/限流/预算/网关重试与降级/离线模式的自动化单测全部通过（8 项，不消耗模型调用）。
 - 演示数据全部为虚构；AI 输出为草稿，不替代具备资质人员的审核签批。
