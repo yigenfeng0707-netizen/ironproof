@@ -27,7 +27,8 @@
 | T-13 | 非法输入：`lang=fr`、`picked=X1`、未知 `d4_id`、未知 `report_id` | 422 / 422 / 409 / 404，统一错误 JSON | 全部符合，`Cache-Control: no-store` | **PASS** |
 | T-14 | 脱敏检查：`/api/ledger`、`/api/ledger.csv`、DOCX 字节流 | 不含 API Key、Prompt 全文、客户原文；CSV BOM + 24 列 | 全部通过；仓库 Actions 密钥扫描 0 命中 | **PASS** |
 | T-15 | GitHub Pages 离线降级（`v0.3`） | live/offline 自动切换，AI/DOCX/账本/CSV 按钮禁用，0 console error | 横幅「静态演示 v0.3」，3 条示例假设、6 行示例账本 | **PASS** |
-| T-16 | 单元测试 `python -m unittest discover -s studio/tests -v` | 全绿 | **8 项 PASS**（DOCX 结构/门禁/冲突/本地化/LRU/确定性） | **PASS** |
+| T-16 | 单元测试 `python -m unittest discover -s studio/tests -v` | 全绿 | **11 项 PASS**（DOCX 结构/门禁/冲突/本地化/LRU/确定性 + K-01 源文件包 3 项） | **PASS** |
+| T-17 | K-01 虚构源文件包 + 证据抽屉下载（P1-1，线上实测） | `.eml/.xlsx/照片/PDF` 200 可下载、定位键与前端一致、0 console error | Actions `39b52d8`（Deploy `#51878577654`、Pages `#51878577716`）全绿；5 个文件均 200；无头 Edge 点 E-01/E-02 下载链接切换正确，`k01_inspection.xlsx` 200（6,457 bytes，正确 MIME），0 console error；openpyxl/ZIP/XML 核对 `B12=1200`、`D14=SUM(D6:D13)=42`、`Sheet2!B7=7.8/B9=8.0` | **PASS** |
 
 ## 三、失败迭代复盘（T-08）
 
