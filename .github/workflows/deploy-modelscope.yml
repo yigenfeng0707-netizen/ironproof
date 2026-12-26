@@ -72,13 +72,13 @@ jobs:
           echo "compile ok"
           python3 -m unittest discover -s studio/tests -v
           echo "unittest ok"
+          python3 -m pip install --quiet -r studio/requirements.txt
           python3 studio/tests/eval_golden.py
           echo "golden eval ok"
 
       - name: Smoke test the app (uvicorn on 0.0.0.0:7860)
         run: |
           set -euo pipefail
-          python3 -m pip install --quiet -r studio/requirements.txt
           (cd studio && nohup python3 -m uvicorn app.main:app --host 127.0.0.1 --port 7860 >/tmp/uvicorn.log 2>&1 &)
           ok=0
           for i in $(seq 1 25); do
