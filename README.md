@@ -237,6 +237,8 @@
 
 - **提交材料（v1 已就位，待 1/7 终审提交）**：`submission/IronProof_PPT_v1_逐页内容与讲稿.md`（10 页 v0.3.0 口径冻结 + 7:00 / 3:00 讲稿）、`IronProof_PPT_v1.pptx`、`IronProof_PPT_v1.pdf`（10 页 16:9，真实界面截图、中文字体正常）、`IronProof_作品说明_v1.md`、`submission/assets/ui-*.png`；3 分钟视频分镜口播 `IronProof_3分钟实拍视频_分镜与口播.md` 与 OpenCSG 提交页核对清单 `OpenCSG提交页_字段核对清单.md` 已就绪；**3 分钟实拍视频文件与正式点击「提交作品」待 1/7 执行**（当前仅保存草稿）。
 
+- **合规包（已落盘）**：`THIRD_PARTY_LICENSES.md`（运行时宽松许可依赖 + 离线工具/字体/素材披露）与 `docs/COMPLIANCE_PACK.md`（虚构数据、密钥治理、账本脱敏、生成式 AI 使用说明、人工责任边界与红线自检）；**OpenCSG Key / GitHub PAT 轮换仍待执行**。
+
 **本地预览（无 Python/Docker 时的等价检查）**
 
 - `node D:\temp\opencode\preview-server.js` 静态托管 `studio/app/static/` 于 `http://127.0.0.1:7860`，已用浏览器逐屏截图验证。

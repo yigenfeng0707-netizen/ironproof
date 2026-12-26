@@ -28,7 +28,7 @@
 - `docs/evals/eval_report_20261226.md`、`eval_run_20261226.json`、`test_records.md`、`cost-note.md`
 - `studio/tests/golden.jsonl`、`studio/app/static/demo/k01/`（K-01 虚构源文件包）
 - `docs/P0-4_用户证据执行包.md` 及**已真实归档**的访谈纪要/顾问反馈/试用反馈（1/7 后补入；没有不编）
-- `07_专家团集体评估_v0.3.0.md`、`README.md`、`studio/README.md`
+- `07_专家团集体评估_v0.3.0.md`、`README.md`、`studio/README.md`、`THIRD_PARTY_LICENSES.md`、`docs/COMPLIANCE_PACK.md`
 - **禁止打包**：`C:\Users\C\Desktop\tokenAPI\` 任何文件、`.env`、OpenCSG Key、GitHub PAT、魔搭令牌、真实客户文件或 PII。
 
 ## 3. 提交红线扫描（点击提交前逐项打勾）

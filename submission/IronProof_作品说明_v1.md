@@ -26,7 +26,7 @@
 
 7. **赛期进展**：2026-12-24 全新选题与报名 → 12/25 网关贯通、v0.2.0 上线并实测 → 12/26 v0.3.0 DOCX 导出、K-01 虚构源文件包、28 条黄金集与口径冻结上线；公开 Demo `https://www.modelscope.cn/studios/gsym236998/ironproof`，备用静态页 `https://yigenfeng0707-netizen.github.io/ironproof/`，GitHub 仓库 `https://github.com/yigenfeng0707-netizen/ironproof`。均为赛期新增，无原有项目基础。
 
-8. **合规与声明**：演示案件、客户（K Mobility）、证据与测试数据均为**虚构**，不含真实客户文件、个人数据或商业秘密；AI 输出为**草稿**，G3 签批为演示按钮状态（无登录鉴权），不替代具备资质人员的审核签批与第三方认证；未签批导出被程序拒绝（409），导出文件带 DRAFT 水印；API Key 仅存平台 Secret/环境变量并需轮换更新；调用账本与 CSV 脱敏；生成式 AI 用于编码辅助、演示数据合成与文案润色，均经人工审核；开源/字体/素材许可见 `THIRD_PARTY_LICENSES.md`（待 1/7 补齐）。
+8. **合规与声明**：演示案件、客户（K Mobility）、证据与测试数据均为**虚构**，不含真实客户文件、个人数据或商业秘密；AI 输出为**草稿**，G3 签批为演示按钮状态（无登录鉴权），不替代具备资质人员的审核签批与第三方认证；未签批导出被程序拒绝（409），导出文件带 DRAFT 水印；API Key 仅存平台 Secret/环境变量并需轮换更新；调用账本与 CSV 脱敏；生成式 AI 用于编码辅助、演示数据合成与文案润色，均经人工审核；开源/字体/素材许可见 `THIRD_PARTY_LICENSES.md`，完整合规说明见 `docs/COMPLIANCE_PACK.md`。
 
 ---
 
