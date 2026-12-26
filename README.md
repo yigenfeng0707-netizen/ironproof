@@ -235,7 +235,7 @@
 
 - **P0-4 用户证据执行包（空白模板，待真实执行）**：`docs/P0-4_用户证据执行包.md` 含 30 分钟访谈提纲与匿名纪要模板、QA 顾问评审表（8D 流程 + 30 条中韩英术语盲评 + DOCX 样张）、Design Partner 试用反馈表与合规红线；截至 2026-12-26 仍为 0 场已归档访谈、0 份顾问/试用反馈，按 12/28→1/7 时间线真实收集后回填 Q&A 与 PPT。
 
-- **提交材料（v1 已就位，待 1/7 终审提交）**：`submission/IronProof_PPT_v1_逐页内容与讲稿.md`（10 页 v0.3.0 口径冻结 + 7:00 / 3:00 讲稿）、`IronProof_PPT_v1.pptx`、`IronProof_PPT_v1.pdf`（10 页 16:9，真实界面截图、中文字体正常）、`IronProof_作品说明_v1.md`、`submission/assets/ui-*.png`；3 分钟实拍视频与 OpenCSG 正式提交待 1/7 完成。
+- **提交材料（v1 已就位，待 1/7 终审提交）**：`submission/IronProof_PPT_v1_逐页内容与讲稿.md`（10 页 v0.3.0 口径冻结 + 7:00 / 3:00 讲稿）、`IronProof_PPT_v1.pptx`、`IronProof_PPT_v1.pdf`（10 页 16:9，真实界面截图、中文字体正常）、`IronProof_作品说明_v1.md`、`submission/assets/ui-*.png`；3 分钟视频分镜口播 `IronProof_3分钟实拍视频_分镜与口播.md` 与 OpenCSG 提交页核对清单 `OpenCSG提交页_字段核对清单.md` 已就绪；**3 分钟实拍视频文件与正式点击「提交作品」待 1/7 执行**（当前仅保存草稿）。
 
 **本地预览（无 Python/Docker 时的等价检查）**
 
