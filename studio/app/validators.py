@@ -263,6 +263,53 @@ def validate_d4(raw: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
     return clean, notes
 
 
+_INTERNAL_MARKER_RE = re.compile(
+    r"(?:gap\s*=\s*(?:true|false)|evidence_ids|why_chain|support_evidence_ids|"
+    r"contradicting_evidence_ids|root_cause\.status)",
+    re.I,
+)
+_GAP_PHRASE = {
+    "zh": "证据缺口",
+    "ko": "증거 격차",
+    "en": "evidence gap",
+}
+_CONFLICT_KEYWORDS = {
+    "zh": ("冲突", "待核实", "不一致", "二选一"),
+    "ko": ("충돌", "상충", "확인 필요", "인적 확인", "불일치"),
+    "en": ("conflict", "pending", "verification", "discrepancy", "either"),
+}
+_CONFLICT_REMINDER = {
+    "zh": "不良数量冲突说明：邮件正文 37 件 vs 检验表汇总 42 件，二者冲突，待人工核实；本节未自行二选一。",
+    "ko": "불량 수량 충돌: 고객 이메일 37건 vs 검사표 요약 42건으로 상충하며 인적 확인이 필요합니다. 어느 쪽도 단정하지 않습니다.",
+    "en": "Defect quantity conflict: 37 pcs in the customer email vs 42 pcs in the inspection summary; conflict pending manual verification. Neither figure is adopted.",
+}
+
+
+def _add_note(notes: List[str], message: str) -> None:
+    if message not in notes:
+        notes.append(message)
+
+
+def _scrub_report_content(content: str, lang: str, notes: List[str]) -> str:
+    """确定性正文净化：去内部字段名/技术标记；凡涉及 37/42 必须并列并标注冲突。"""
+    if _INTERNAL_MARKER_RE.search(content):
+        _add_note(notes, "已剔除模型正文中的内部字段名/技术标记（如 gap=true / evidence_ids / why_chain）")
+        content = re.sub(r"\bgap\s*=\s*(?:true|false)\b", _GAP_PHRASE.get(lang, "evidence gap"), content, flags=re.I)
+        content = _INTERNAL_MARKER_RE.sub("", content)
+        content = re.sub(r"\s{2,}", " ", content)
+        content = re.sub(r"([，,])\s*\1+", r"\1", content).strip()
+
+    has37 = bool(re.search(r"(?<!\d)37(?!\d)", content))
+    has42 = bool(re.search(r"(?<!\d)42(?!\d)", content))
+    if has37 or has42:
+        if not (has37 and has42 and any(k in content.lower() for k in _CONFLICT_KEYWORDS.get(lang, ()))):
+            _add_note(notes, "模型仅采用单一不良数量或未标注冲突，已追加确定性 37/42 冲突并列说明")
+            reminder = _CONFLICT_REMINDER.get(lang, _CONFLICT_REMINDER["en"])
+            base = content[: max(0, 1080 - len(reminder) - 1)].rstrip()
+            content = (base + " " if base else "") + reminder
+    return content
+
+
 def validate_report(
     raw: Dict[str, Any],
     *,
@@ -362,6 +409,7 @@ def validate_report(
                     for ev in selected_hyp["support_evidence_ids"]:
                         if ev not in ev_ids:
                             ev_ids.append(ev)
+        content = _scrub_report_content(content, lang, notes)
         sections.append(
             {
                 "id": sid,

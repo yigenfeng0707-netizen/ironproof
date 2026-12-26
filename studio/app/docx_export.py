@@ -65,6 +65,17 @@ L = {
         "hyp_cols": ["编号", "类别", "根因假设（证据驱动）", "置信", "支持证据", "验证方式"],
         "picked_mark": "✔ G3 演示签批选定",
         "signoff": "G3 签批记录（演示环境）：工程师在页面选定 %s 并点击签批；本演示无登录鉴权，签批为页面按钮状态，正式版将记录签批人、角色、时间与不可抵赖的审计日志。所选根因仍须按验证计划补齐证据后方可量产。",
+        "signoff_form": {
+            "title": "G3 演示签批记录表",
+            "cols": ["签批项", "演示记录"],
+            "rows": [
+                ("签批人", "演示工程师（无登录鉴权）"),
+                ("角色", "质量工程师（演示）"),
+                ("签批时间", "{time}"),
+                ("G3 结论", "选定 {picked}（页面演示签批，非正式电子签名）"),
+                ("后续要求", "量产前须按验证计划补齐证据，并由具备资质人员审核签批"),
+            ],
+        },
         "disclaimers": [
             "本文由「铁证 IronProof」在线 AI 预览版（v0.3.0）经 OpenCSG 网关实时生成，为 DRAFT 草稿，未完成 G4 最终签批，不得作为最终 8D 提交客户。",
             "演示案件 K-01、客户 K Mobility 及全部证据、人员、日期均为虚构，仅用于产品预览。",
@@ -103,6 +114,17 @@ L = {
         "hyp_cols": ["번호", "분류", "근본 원인 가설（증거 기반）", "신뢰도", "지지 증거", "검증 방법"],
         "picked_mark": "✔ G3 데모 승인 선정",
         "signoff": "G3 승인 기록（데모 환경）: 엔지니어가 페이지에서 %s을(를) 선정하고 승인 버튼을 클릭했습니다. 본 데모에는 로그인 인증이 없으며 승인은 화면 버튼 상태입니다. 정식 버전에서는 승인자·역할·시간·감사 로그를 기록합니다. 선정된 근본 원인은 검증 계획에 따라 증거를 보완한 후 양산에 적용해야 합니다.",
+        "signoff_form": {
+            "title": "G3 데모 승인 기록표",
+            "cols": ["항목", "데모 기록"],
+            "rows": [
+                ("승인자", "데모 엔지니어 (로그인 인증 없음)"),
+                ("역할", "품질 엔지니어 (데모)"),
+                ("승인 시각", "{time}"),
+                ("G3 결론", "{picked} 선정 (화면 데모 승인, 공식 전자서명 아님)"),
+                ("후속 조치", "양산 전 검증 계획에 따라 증거를 보완하고 자격을 갖춘 엔지니어의 검토·승인 필요"),
+            ],
+        },
         "disclaimers": [
             "본 문서는 「IronProof 铁证」 온라인 AI 프리뷰(v0.3.0)가 OpenCSG 게이트웨이를 통해 실시간 생성한 DRAFT 초안이며 G4 최종 승인이 완료되지 않아 고객 제출용 최종 8D로 사용할 수 없습니다.",
             "데모 사건 K-01, 고객 K Mobility 및 모든 증거·인원·날짜는 가상이며 제품 미리보기 목적으로만 사용됩니다.",
@@ -141,6 +163,17 @@ L = {
         "hyp_cols": ["ID", "Category", "Root-cause hypothesis (evidence-driven)", "Confidence", "Supporting evidence", "Verification"],
         "picked_mark": "✔ Selected at G3 (demo)",
         "signoff": "G3 sign-off record (demo environment): the engineer selected %s on the page and clicked sign-off. This demo has no login authentication and sign-off is a page button state; the production version will record signer, role, timestamp and a tamper-evident audit log. The selected root cause still requires verification-plan evidence before mass production.",
+        "signoff_form": {
+            "title": "G3 Demo Sign-off Record",
+            "cols": ["Field", "Demo record"],
+            "rows": [
+                ("Signer", "Demo engineer (no login authentication)"),
+                ("Role", "Quality Engineer (demo)"),
+                ("Timestamp", "{time}"),
+                ("G3 decision", "Selected {picked} (page demo sign-off, not a formal electronic signature)"),
+                ("Follow-up", "Complete verification-plan evidence and obtain qualified engineer review before production"),
+            ],
+        },
         "disclaimers": [
             "Generated live via the OpenCSG gateway by IronProof online AI preview (v0.3.0). This is a DRAFT and has not received final G4 approval; it must not be submitted to the customer as the final 8D.",
             "Demo case K-01, customer K Mobility, and all evidence, people and dates are fictional and for product preview only.",
@@ -715,6 +748,21 @@ def _document_xml(
         )
     body.append(_table([650, 700, 2600, 750, 1350, 2976], hyp_rows, header_rows=1))
     if signed and picked:
+        form = t["signoff_form"]
+        body.append(
+            _p([_run(form["title"], bold=True, color="0B3D6E", size=21)], before=160, after=60, line=280, keep_next=True)
+        )
+        form_rows: List[List[Dict[str, Any]]] = [
+            [{"text": c, "fill": "E8EEF5", "bold": True, "color": "0B3D6E", "size": 17} for c in form["cols"]]
+        ]
+        for label, value_tpl in form["rows"]:
+            form_rows.append(
+                [
+                    {"text": label, "fill": "F3F6F9", "bold": True, "color": "334155", "size": 17},
+                    {"text": value_tpl.format(picked=picked, time=_display_time(generated_at)), "size": 17},
+                ]
+            )
+        body.append(_table([2100, 6926], form_rows, header_rows=1))
         body.append(
             _p(
                 [_run(t["signoff"] % picked, color="1F2937", size=19)],

@@ -104,11 +104,11 @@ def _docx_text(data: bytes) -> str:
 class ExportTests(unittest.TestCase):
     def test_signed_export_all_languages(self) -> None:
         expect = {
-            "zh": ("Microsoft YaHei", "G3 已签批（演示）", "附录 A", "附录 B", "本演示无登录鉴权"),
-            "ko": ("Malgun Gothic", "G3 승인됨（데모）", "증거 색인", "부록 B", "로그인 인증이 없으며"),
-            "en": ("Calibri", "G3 signed (demo)", "Appendix A", "Appendix B", "This demo has no login authentication"),
+            "zh": ("Microsoft YaHei", "G3 已签批（演示）", "附录 A", "附录 B", "本演示无登录鉴权", "G3 演示签批记录表"),
+            "ko": ("Malgun Gothic", "G3 승인됨（데모）", "증거 색인", "부록 B", "로그인 인증이 없으며", "G3 데모 승인 기록표"),
+            "en": ("Calibri", "G3 signed (demo)", "Appendix A", "Appendix B", "This demo has no login authentication", "G3 Demo Sign-off Record"),
         }
-        for lang, (font, gate_text, ev_text, hyp_text, auth_text) in expect.items():
+        for lang, (font, gate_text, ev_text, hyp_text, auth_text, form_text) in expect.items():
             with self.subTest(lang=lang):
                 svc, _ = _service()
                 picked = {"zh": "H1", "ko": "H2", "en": "H3"}[lang]
@@ -122,7 +122,7 @@ class ExportTests(unittest.TestCase):
                 text = _docx_text(data)
                 self.assertIn("DRAFT", text)
                 self.assertIn(font, zipfile.ZipFile(io.BytesIO(data)).read("word/styles.xml").decode("utf-8"))
-                for token in (gate_text, ev_text, hyp_text, auth_text, picked, "E-01", "E-06"):
+                for token in (gate_text, ev_text, hyp_text, auth_text, form_text, picked, "E-01", "E-06"):
                     self.assertIn(token, text)
                 self.assertNotIn("{{", text)
                 self.assertNotIn("unit-test-placeholder", text)
@@ -182,6 +182,22 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(a, b)
         self.assertEqual(f1, f2)
         self.assertEqual(gw.calls, calls_before)
+
+    def test_conflict_parallel_and_internal_markers_scrubbed(self) -> None:
+        """37/42 冲突必须并列标注；正文不得残留 gap=true 等内部标记。"""
+        for lang, conflict_word in (("zh", "冲突"), ("ko", "충돌"), ("en", "conflict")):
+            with self.subTest(lang=lang):
+                raw = _raw_report(lang, confirm=True)
+                raw["sections"][1]["content"] += " 不良数量 37 件，已按邮件数字统计。gap=true, evidence_ids=[], why_chain_stop"
+                clean, notes = validate_report(raw, lang=lang, g3_signed=False, picked_id=None,
+                                               hypotheses=FALLBACK_HYPOTHESES)
+                d2 = clean["sections"][1]["content"]
+                self.assertIn("37", d2)
+                self.assertIn("42", d2)
+                self.assertIn(conflict_word, d2.lower())
+                for marker in ("gap=true", "evidence_ids", "why_chain"):
+                    self.assertNotIn(marker, d2.lower())
+                self.assertTrue(any("冲突" in n or "单一不良数量" in n or "内部字段名" in n for n in notes))
 
     def test_localized_hypothesis_statements(self) -> None:
         """非中文 8D 附录 B 不得残留未翻译中文假设原文；模型本地化字段必须生效。"""
