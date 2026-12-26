@@ -34,7 +34,7 @@
 ## 3. 提交红线扫描（点击提交前逐项打勾）
 
 - [ ] **轮换 OpenCSG API Key 与 GitHub PAT**，更新魔搭 `/secrets` 与 GitHub Actions Secret 并重新部署；旧 Key 已失效。
-- [ ] 仓库（`git grep`）、PPT/PDF、视频字幕、CSV、DOCX、网盘包扫描：无 `sk-` / `ms-` / `ghp_` 真实密钥、无 `【】` 未替换占位、无 `gap=true` 内部标记残留。
+- [ ] 运行 `python tools/preflight_submission.py` 输出 PASS（报告存 `submission/preflight_report_YYYYMMDD.md`）；仓库/PPT/PDF、视频字幕、CSV、DOCX、网盘包无 `sk-` / `ms-` / `ghp_` 真实密钥、无 `【】` 未替换占位、无 `gap=true` 内部标记残留。
 - [ ] 全部演示与测试数据显著标注虚构（K Mobility（虚构）、K-01）；无真实客户名/人名/邮箱/电话/商标/商业秘密。
 - [ ] 与 06 号 Q&A、PPT、作品说明口径一致：**不声称**上传解析、RAG/视觉、G1–G5、登录鉴权、真实签批审计、30 条质量盲评或任何已完成的访谈/客户（如未真实完成）。
 - [ ] 公开 Demo 从陌生手机蜂窝网 + 无痕电脑可打开；账本今日预算余量 ≥30% 或有离线回放/视频兜底。

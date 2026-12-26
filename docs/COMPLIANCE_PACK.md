@@ -23,9 +23,10 @@
 
 复核命令（提交前）：
 ```bash
+python tools/preflight_submission.py   # 输出 submission/preflight_report_YYYYMMDD.md，0 红线才提交
 git grep -nE 'sk-[A-Za-z0-9_-]{16,}|ms-[A-Za-z0-9_-]{24,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}'
 ```
-期望：0 命中（仅允许文档中出现占位示例 `sk-***`）。
+期望：红线扫描 PASS（0 命中；仅允许文档中出现占位示例 `sk-***`）。
 
 ## 3. 调用账本与导出脱敏
 
