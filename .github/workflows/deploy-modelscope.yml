@@ -72,6 +72,8 @@ jobs:
           echo "compile ok"
           python3 -m unittest discover -s studio/tests -v
           echo "unittest ok"
+          python3 studio/tests/eval_golden.py
+          echo "golden eval ok"
 
       - name: Smoke test the app (uvicorn on 0.0.0.0:7860)
         run: |
