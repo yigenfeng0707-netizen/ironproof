@@ -130,7 +130,7 @@
 | 自动部署 | `.github/workflows/deploy-modelscope.yml`：push `main`（`studio/**`）或手动触发 → 密钥扫描 + `compileall` + 单元测试 → 本地冒烟（离线模式启动 uvicorn `:7860`，断言 `0.3.0`/`offline`/`/api/ledger`/DOCX 404/AI 接口安全返回 `503 not_configured`）→ 同步 `studio/` 到创空间 Git 仓库 `master` → OpenAPI 触发部署 → 轮询至 `Running`；`.github/workflows/deploy-pages.yml` 负责发布静态页 |
 | 线上实测记录（v0.1，2026-12-24） | Actions run #3 全绿；线上 `/healthz` 返回 `{"status":"ok","service":"ironproof-preview","version":"0.1.0"}` |
 | 线上实测记录（v0.2.0） | Actions `a61e27d`（run `#51709433722`）与 `5273222`（run `#51710303706`）全绿；线上 `/api/meta` 返回 `version=0.2.0`、`ai.mode=live`、`model_check.state=ok`；线上真实 D4 + 8D 中/韩/英 + 账本 + CSV + 浏览器 E2E 全部通过（详见下方 v0.2.0 回填） |
-| 线上实测记录（v0.3.0） | Actions `f1e0b2d`（Deploy `#51866269204`、Pages `#51866269250`）与 `8c3383d`（Deploy `#51867263073`）全绿；线上 `/api/meta` 返回 `version=0.3.0`、`ai.mode=live`、`report_8d.v2`；线上 DOCX 门禁/下载 + Word 实开 + 浏览器 E2E + Pages 离线降级全部通过（详见下方 v0.3.0 回填） |
+| 线上实测记录（v0.3.0） | Actions `f1e0b2d`（Deploy `#51866269204`、Pages `#51866269250`）、`8c3383d`（Deploy `#51867263073`）与 `038df9c`（Deploy `#51869641153`）全绿；线上 `/api/meta` 返回 `version=0.3.0`、`ai.mode=live`、`report_8d.v2`；线上 DOCX 门禁/下载 + Word 实开 + 浏览器 E2E + Pages 离线降级 + P0-6 门禁回归全部通过（详见下方 v0.3.0 回填） |
 
 **v0.3.0 新增：经 G3 签批的 8D DRAFT DOCX 导出（纯标准库，无第三方依赖）**
 
@@ -219,8 +219,9 @@
 | 未知快照 / 账本 CSV | 404 / 200 | — | — | — | `ffffffffffff` 返回 `404 report_not_found`；CSV 200（1,142 bytes、4 行、24 列、BOM） |
 
 - **Word 16.0 COM 线上导出稿实开验证**：中/韩/英三份线上真实模型生成的 DOCX 均正常打开（5 / 4 / 5 页，无修复提示），导出 PDF 逐页视觉核对——红色页眉 DRAFT（按语言本地化）、斜向 DRAFT 水印、D1–D8 与 `[E-xx]` 角标、附录 A 证据索引、附录 B 本地化假设与 G3 演示签批记录、附录 C 声明、页码正常；不含 `gap=true`、`evidence_ids`、`why_chain`、Key、Prompt 或 `{{placeholder}}`。
-- **线上浏览器 E2E（无头 Edge 通过魔搭创空间 iframe，2026-12-26 00:00 UTC）**：在线横幅「在线 AI 版 v0.3.0」→ 生成 D4（19.0s，6.3k tokens，¥0.0395，4 条动态假设，`d4_id=86e21ee50c9a`）→ 选 H1 并 G3 签批 → 中文 8D（22.2s，8 节，导出按钮启用并下载 `8D_K-01_zh_v1_20261226.docx` 11,798 bytes，200）→ 切换 한국어时导出自动禁用 → 韩语 8D（19.3s，8 节，下载 `8D_K-01_ko_v1_20261226.docx` 12,143 bytes，200）→ 切回中文显示已缓存草稿且导出仍可用 → 账本 7 条（51.4k tokens、¥0.3030、失败 0、平均 22.5s）、CSV 可点；全程 0 console error。
+- **线上浏览器 E2E 与 Pages 离线降级（部署前批次，2026-12-26 00:00 UTC）**：在线横幅「在线 AI 版 v0.3.0」→ 生成 D4（19.0s，6.3k tokens，¥0.0395，4 条动态假设，`d4_id=86e21ee50c9a`）→ 选 H1 并 G3 签批 → 中文 8D（22.2s，8 节，导出按钮启用并下载 `8D_K-01_zh_v1_20261226.docx` 11,798 bytes，200）→ 切换 한국어时导出自动禁用 → 韩语 8D（19.3s，8 节，下载 `8D_K-01_ko_v1_20261226.docx` 12,143 bytes，200）→ 切回中文显示已缓存草稿且导出仍可用 → 账本 7 条（51.4k tokens、¥0.3030、失败 0、平均 22.5s）、CSV 可点；全程 0 console error。
 - **GitHub Pages 离线降级（v0.3.0 线上实测）**：`https://yigenfeng0707-netizen.github.io/ironproof/` 横幅为「静态演示 v0.3 · K-01 虚构数据」，D4 / 8D / DOCX 导出 / 账本刷新 / CSV 链接均禁用，内置 3 条示例假设与 6 行示例账本，0 console error。
+- **P0-6 门禁与签批表回归（`038df9c` → Deploy run `#51869641153` 全绿）**：`validators.py` 新增正文内部标记净化（`gap=true / evidence_ids / why_chain`）与 37/42 冲突确定性并列补齐；DOCX 附录 B 新增三语「G3 演示签批记录表」（签批人/角色/时间/结论/后续要求，注明演示按钮状态、非正式电子签名）。单测 8 项 PASS；线上中/韩 2 次真实调用回归（17.2s / 26.8s，14,286 tokens，¥0.08367，0 错误）输出无内部标记，Word 16.0 实开 5 页、签批表与附录本地化正常。**账本为进程内存态，本次重新部署后已清零为 2 次调用**；累计 v0.3.0 三批实测 13 次、约 96.8k tokens、估算约 ¥0.57、0 错误。
 - 截至实测时，线上账本为本次部署以来的 7 次调用（51,373 tokens、¥0.30302）；账本为进程内存态，重新部署会清零，成本为按配置价目的估算，非平台账单。
 
 **本地预览（无 Python/Docker 时的等价检查）**
