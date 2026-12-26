@@ -233,6 +233,8 @@
 - `docs/evals/test_records.md`：T-01 ~ T-16 结构化测试记录（16 条，含 T-08 `502 truncated` 失败迭代与 T-09 修复关闭、线上真实调用/浏览器 E2E/Word 实开/Pages 离线降级）。
 - `docs/evals/cost-note.md`：估算口径、单次/单案实测成本、预算护栏与定价毛利假设（估算非平台账单）。
 
+- **P0-4 用户证据执行包（空白模板，待真实执行）**：`docs/P0-4_用户证据执行包.md` 含 30 分钟访谈提纲与匿名纪要模板、QA 顾问评审表（8D 流程 + 30 条中韩英术语盲评 + DOCX 样张）、Design Partner 试用反馈表与合规红线；截至 2026-12-26 仍为 0 场已归档访谈、0 份顾问/试用反馈，按 12/28→1/7 时间线真实收集后回填 Q&A 与 PPT。
+
 **本地预览（无 Python/Docker 时的等价检查）**
 
 - `node D:\temp\opencode\preview-server.js` 静态托管 `studio/app/static/` 于 `http://127.0.0.1:7860`，已用浏览器逐屏截图验证。
