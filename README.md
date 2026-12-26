@@ -130,7 +130,7 @@
 | 自动部署 | `.github/workflows/deploy-modelscope.yml`：push `main`（`studio/**`）或手动触发 → 密钥扫描 + `compileall` + 单元测试 → 本地冒烟（离线模式启动 uvicorn `:7860`，断言 `0.3.0`/`offline`/`/api/ledger`/DOCX 404/AI 接口安全返回 `503 not_configured`）→ 同步 `studio/` 到创空间 Git 仓库 `master` → OpenAPI 触发部署 → 轮询至 `Running`；`.github/workflows/deploy-pages.yml` 负责发布静态页 |
 | 线上实测记录（v0.1，2026-12-24） | Actions run #3 全绿；线上 `/healthz` 返回 `{"status":"ok","service":"ironproof-preview","version":"0.1.0"}` |
 | 线上实测记录（v0.2.0） | Actions `a61e27d`（run `#51709433722`）与 `5273222`（run `#51710303706`）全绿；线上 `/api/meta` 返回 `version=0.2.0`、`ai.mode=live`、`model_check.state=ok`；线上真实 D4 + 8D 中/韩/英 + 账本 + CSV + 浏览器 E2E 全部通过（详见下方 v0.2.0 回填） |
-| 线上实测记录（v0.3.0） | 待部署后回填（新增 8D DRAFT DOCX 导出；下方 v0.2.0 线上网关实测数据仍有效） |
+| 线上实测记录（v0.3.0） | Actions `f1e0b2d`（Deploy `#51866269204`、Pages `#51866269250`）与 `8c3383d`（Deploy `#51867263073`）全绿；线上 `/api/meta` 返回 `version=0.3.0`、`ai.mode=live`、`report_8d.v2`；线上 DOCX 门禁/下载 + Word 实开 + 浏览器 E2E + Pages 离线降级全部通过（详见下方 v0.3.0 回填） |
 
 **v0.3.0 新增：经 G3 签批的 8D DRAFT DOCX 导出（纯标准库，无第三方依赖）**
 
@@ -203,6 +203,25 @@
 - **浏览器访问说明**：用浏览器直接打开 `https://gsym236998-ironproof.ms.show` 会被魔搭跳到创空间页面 `https://www.modelscope.cn/studios/gsym236998/ironproof`（应用在 iframe 中正常运行）；接口/脚本直接访问 `ms.show` 则返回应用本身（非浏览器 UA 可能被 WAF 拦截，脚本请带常规 User-Agent）。**给评委的演示链接请用创空间页面地址**。
 - **GitHub Pages 离线降级（线上实测）**：`https://yigenfeng0707-netizen.github.io/ironproof/` 返回 200；浏览器加载后横幅为 `静态演示 v0.2 · K-01 虚构数据`（`is-offline`），`#btn-ai-d4` / `#btn-ai-report` / 账本刷新 / CSV 链接均禁用，显示内置 3 条示例假设、静态 8D 示例与 6 条示例账本，无 console error。
 - 截至实测时，线上账本为本次部署以来的 8 次调用（56.9k tokens、¥0.3295）；账本为进程内存态，重新部署会清零，成本为按配置价目的估算，非平台账单。
+
+**v0.3.0 线上实测回填（2026-12-25/26 UTC，魔搭创空间 · 直连 `https://gsym236998-ironproof.ms.show`）**
+
+- **部署**：`f1e0b2d` 推送 → Deploy run `#51866269204`、Pages run `#51866269250` 全绿（预检新增 7 项单元测试与 `report_8d.v2` 断言）；`8c3383d`（韩/英附录与页眉页脚本地化）→ Deploy run `#51867263073` 全绿。创空间状态 `Running`，并通过 OpenAPI `PATCH /studios/gsym236998/ironproof/settings` 将展示名更新为「铁证 IronProof · 汽配8D质量智能体（在线 AI 版 v0.3.0）」、简介同步为 v0.3.0；环境变量沿用 v0.2.0（`/secrets` 的 `OPENCSG_API_KEY` + `/variables` 的网关/模型/预算/D4 10240）。
+- **`/api/meta`（线上）**：`version=0.3.0`、`stage=preview`、`mode=live`、`ai.mode=live`、`model_check.state=ok`、`features` 含「经 G3 签批的 8D DRAFT DOCX 导出」、`d4_snapshots` / `report_snapshots`、`model_check`；响应不含任何 Key 字段。
+- **线上 API + DOCX 门禁实测（4 次调用全部 200，平均 25.1s，31,114 tokens，¥0.187634，0 错误；均未消耗额外导出调用）**：
+
+| 场景 | HTTP（报告 / DOCX） | 报告耗时 | Tokens | 估算成本 | DOCX 结果与校验 |
+|---|---|---|---|---|---|
+| 8D 中文（未签批） | 200 / 409 | 21.8s | 6,886 | ¥0.039668 | D4 为 `pending_gate`；DOCX 返回 `409 g3_not_signed`，不生成文件 |
+| 8D 中文（G3 签批 H1） | 200 / 200 | 19.8s | 6,307 | ¥0.035180 | `8D_K-01_zh_v1_20261225.docx`，11,486 bytes，0.47s；含 DRAFT 水印、证据索引与签批记录 |
+| 8D 韩语（G3 签批 H2） | 200 / 200 | 31.3s | 9,742 | ¥0.062594 | `8D_K-01_ko_v1_20261225.docx`，11,884 bytes，0.47s；附录 B/页眉页脚为韩语，无未翻译中文假设 |
+| 8D 英语（G3 签批 H3） | 200 / 200 | 30.3s | 8,179 | ¥0.050192 | `8D_K-01_en_v1_20261225.docx`，12,354 bytes，0.47s；附录 B/页眉页脚为英语，无未翻译中文假设 |
+| 未知快照 / 账本 CSV | 404 / 200 | — | — | — | `ffffffffffff` 返回 `404 report_not_found`；CSV 200（1,142 bytes、4 行、24 列、BOM） |
+
+- **Word 16.0 COM 线上导出稿实开验证**：中/韩/英三份线上真实模型生成的 DOCX 均正常打开（5 / 4 / 5 页，无修复提示），导出 PDF 逐页视觉核对——红色页眉 DRAFT（按语言本地化）、斜向 DRAFT 水印、D1–D8 与 `[E-xx]` 角标、附录 A 证据索引、附录 B 本地化假设与 G3 演示签批记录、附录 C 声明、页码正常；不含 `gap=true`、`evidence_ids`、`why_chain`、Key、Prompt 或 `{{placeholder}}`。
+- **线上浏览器 E2E（无头 Edge 通过魔搭创空间 iframe，2026-12-26 00:00 UTC）**：在线横幅「在线 AI 版 v0.3.0」→ 生成 D4（19.0s，6.3k tokens，¥0.0395，4 条动态假设，`d4_id=86e21ee50c9a`）→ 选 H1 并 G3 签批 → 中文 8D（22.2s，8 节，导出按钮启用并下载 `8D_K-01_zh_v1_20261226.docx` 11,798 bytes，200）→ 切换 한국어时导出自动禁用 → 韩语 8D（19.3s，8 节，下载 `8D_K-01_ko_v1_20261226.docx` 12,143 bytes，200）→ 切回中文显示已缓存草稿且导出仍可用 → 账本 7 条（51.4k tokens、¥0.3030、失败 0、平均 22.5s）、CSV 可点；全程 0 console error。
+- **GitHub Pages 离线降级（v0.3.0 线上实测）**：`https://yigenfeng0707-netizen.github.io/ironproof/` 横幅为「静态演示 v0.3 · K-01 虚构数据」，D4 / 8D / DOCX 导出 / 账本刷新 / CSV 链接均禁用，内置 3 条示例假设与 6 行示例账本，0 console error。
+- 截至实测时，线上账本为本次部署以来的 7 次调用（51,373 tokens、¥0.30302）；账本为进程内存态，重新部署会清零，成本为按配置价目的估算，非平台账单。
 
 **本地预览（无 Python/Docker 时的等价检查）**
 
