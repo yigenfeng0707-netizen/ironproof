@@ -78,8 +78,10 @@ jobs:
           with open('/tmp/meta.json', encoding='utf-8') as f:
               meta = json.load(f)
           version = meta.get('version')
-          ai_mode = (meta.get('ai') or {}).get('mode')
-          model_state = (meta.get('model_check') or {}).get('state')
+          ai = meta.get('ai') or {}
+          ai_mode = ai.get('mode')
+          model_check = ai.get('model_check') or meta.get('model_check') or {}
+          model_state = model_check.get('state')
           print(f"version={version} ai.mode={ai_mode} model_check.state={model_state}")
           if ai_mode != 'live':
               print(f"::error::ai.mode={ai_mode!r}, expected 'live'", file=sys.stderr)
