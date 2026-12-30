@@ -1,0 +1,105 @@
+name: Keepalive ModelScope Studio
+
+# 用途：免费魔搭创空间空闲后会休眠（页面可能显示 Expired、ms.show 返回 404）。
+# 本工作流每 15 分钟从 GitHub Actions 访问公开创空间页面并校验健康接口。
+# 说明：只做公开 GET 巡检，不登录、不携带任何密钥、不触发模型调用。
+# 启用方式：把本文件提交并推送到默认分支 main；也可在 Actions 页面手动 Run workflow。
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: modelscope-keepalive
+  cancel-in-progress: true
+
+env:
+  STUDIO_PAGE: https://www.modelscope.cn/studios/gsym236998/ironproof
+  STUDIO_BASE: https://gsym236998-ironproof.ms.show
+  USER_AGENT: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+
+jobs:
+  keepalive:
+    name: Wake and verify IronProof Studio
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Wake ModelScope Studio page
+        run: |
+          set -uo pipefail
+          code=$(curl -sS -L --max-time 30 -A "$USER_AGENT" \
+            -o /tmp/studio.html -w '%{http_code}' "$STUDIO_PAGE" || true)
+          echo "studio_page_http=$code"
+          if [ "$code" != "200" ]; then
+            echo "::warning::ModelScope Studio page returned HTTP $code"
+          fi
+          if grep -q 'Expired' /tmp/studio.html 2>/dev/null; then
+            echo "studio page still contains Expired marker; polling health endpoint for wake-up..."
+          fi
+
+      - name: Poll /healthz for wake-up
+        run: |
+          set -uo pipefail
+          health="000"
+          for i in $(seq 1 12); do
+            health=$(curl -sS --max-time 15 -A "$USER_AGENT" \
+              -o /tmp/health.json -w '%{http_code}' "$STUDIO_BASE/healthz" || true)
+            if [ "$health" = "200" ] && grep -q '"status":"ok"' /tmp/health.json; then
+              echo "healthz OK on attempt $i"
+              break
+            fi
+            echo "attempt $i: healthz=$health; sleeping 10s"
+            sleep 10
+          done
+          cat /tmp/health.json 2>/dev/null || true
+          echo
+          if [ "$health" != "200" ] || ! grep -q '"status":"ok"' /tmp/health.json; then
+            echo "::error::IronProof Studio healthz unavailable after wake attempts"
+            exit 1
+          fi
+
+      - name: Verify /api/meta is live
+        run: |
+          set -uo pipefail
+          meta_code=$(curl -sS --max-time 20 -A "$USER_AGENT" \
+            -o /tmp/meta.json -w '%{http_code}' "$STUDIO_BASE/api/meta" || true)
+          echo "meta_http=$meta_code"
+          cat /tmp/meta.json 2>/dev/null || true
+          echo
+          if [ "$meta_code" != "200" ]; then
+            echo "::error::/api/meta returned HTTP $meta_code"
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json, sys
+          with open('/tmp/meta.json', encoding='utf-8') as f:
+              meta = json.load(f)
+          version = meta.get('version')
+          ai_mode = (meta.get('ai') or {}).get('mode')
+          model_state = (meta.get('model_check') or {}).get('state')
+          print(f"version={version} ai.mode={ai_mode} model_check.state={model_state}")
+          if ai_mode != 'live':
+              print(f"::error::ai.mode={ai_mode!r}, expected 'live'", file=sys.stderr)
+              sys.exit(1)
+          if model_state != 'ok':
+              print(f"::error::model_check.state={model_state!r}, expected 'ok'", file=sys.stderr)
+              sys.exit(1)
+          if version != '0.3.0':
+              print(f"::warning::unexpected version {version!r}")
+          print('keepalive OK')
+          PY
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## ModelScope Keepalive"
+            echo "- Studio page: $STUDIO_PAGE"
+            echo "- Health endpoint: $STUDIO_BASE/healthz"
+            echo "- Meta endpoint: $STUDIO_BASE/api/meta"
+            echo "- Result: ${{ job.status }}"
+            echo "- Time (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          } >> "$GITHUB_STEP_SUMMARY"
