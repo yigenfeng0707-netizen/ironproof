@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" lang="zh-CN" font-family="Microsoft YaHei, Arial, PingFang SC, sans-serif" font-size="24" data-pptx-page-role="content">
+  <g id="bg" data-pptx-role="background" data-pptx-bounds="0 0 1280 720">
+    <rect x="0" y="0" width="1280" height="720" fill="#0E1116"/>
+    <rect x="0" y="0" width="1280" height="6" fill="#17A673"/>
+  </g>
+  <g id="page-title" data-pptx-bounds="80 56 1120 108">
+    <rect x="80" y="64" width="92" height="34" rx="8" fill="#0F2419" stroke="#17A673"/>
+    <text x="126" y="88" font-size="18" fill="#34D399" text-anchor="middle" font-weight="bold">方 案</text>
+    <text x="80" y="146" font-size="40" font-weight="bold" fill="#F7F4EE">证据有根 → 假设可查 → 人来拍板 → 8D 成稿</text>
+  </g>
+  <g id="step-cards" data-pptx-bounds="80 186 1120 232">
+    <rect x="80" y="196" width="254" height="212" rx="14" fill="#141C24" stroke="#17A673"/>
+    <text x="104" y="244" font-size="34" font-weight="bold" fill="#34D399">01</text>
+    <text x="104" y="284" font-size="24" font-weight="bold" fill="#F7F4EE">取证</text>
+    <text x="104" y="322" font-size="17" fill="#C9D1D9">6 条结构化证据 E-01–E-06<tspan x="104" dy="26">附源文件与定位键</tspan><tspan x="104" dy="26" fill="#F87171">37 vs 42 冲突并列暴露</tspan></text>
+    <text x="352" y="310" font-size="30" fill="#17A673" text-anchor="middle">→</text>
+    <rect x="376" y="196" width="254" height="212" rx="14" fill="#141C24" stroke="#233140"/>
+    <text x="400" y="244" font-size="34" font-weight="bold" fill="#34D399">02</text>
+    <text x="400" y="284" font-size="24" font-weight="bold" fill="#F7F4EE">起草</text>
+    <text x="400" y="322" font-size="17" fill="#C9D1D9">OpenCSG 实时生成 D4 假设<tspan x="400" dy="26">与 5Why（遇缺口即停）</tspan><tspan x="400" dy="26">中 / 韩 / 英 8D 草稿</tspan></text>
+    <text x="648" y="310" font-size="30" fill="#17A673" text-anchor="middle">→</text>
+    <rect x="672" y="196" width="254" height="212" rx="14" fill="#141C24" stroke="#B7791F"/>
+    <text x="696" y="244" font-size="34" font-weight="bold" fill="#E5A54B">03</text>
+    <text x="696" y="284" font-size="24" font-weight="bold" fill="#F7F4EE">签批</text>
+    <text x="696" y="322" font-size="17" fill="#C9D1D9">工程师选根因，点 G3 签批<tspan x="696" dy="26" fill="#E5A54B">未签批 → D4 强制「根因未确认」</tspan><tspan x="696" dy="26" fill="#E5A54B">导出被拒 409</tspan></text>
+    <text x="944" y="310" font-size="30" fill="#17A673" text-anchor="middle">→</text>
+    <rect x="968" y="196" width="232" height="212" rx="14" fill="#141C24" stroke="#233140"/>
+    <text x="992" y="244" font-size="34" font-weight="bold" fill="#34D399">04</text>
+    <text x="992" y="284" font-size="24" font-weight="bold" fill="#F7F4EE">交付</text>
+    <text x="992" y="322" font-size="17" fill="#C9D1D9">DRAFT DOCX（水印+证据索引）<tspan x="992" dy="26">+ 脱敏调用账本 / CSV</tspan><tspan x="992" dy="26">每笔调用可核查</tspan></text>
+  </g>
+  <g id="before-after" data-pptx-bounds="80 440 1120 128">
+    <text x="80" y="474" font-size="20" fill="#9FB0BF">证据散落　　　　<tspan fill="#34D399" font-weight="bold">→ 每条可点回源文件</tspan></text>
+    <text x="80" y="514" font-size="20" fill="#9FB0BF">模型猜根因　　　<tspan fill="#34D399" font-weight="bold">→ 人签批才生效</tspan></text>
+    <text x="80" y="554" font-size="20" fill="#9FB0BF">手工翻韩文　　　<tspan fill="#34D399" font-weight="bold">→ 三语草稿 + 本地化附录</tspan></text>
+  </g>
+  <g id="boundary-note" data-pptx-bounds="80 584 1120 62">
+    <rect x="80" y="588" width="1120" height="54" rx="10" fill="#241A0E" stroke="#B7791F"/>
+    <text x="104" y="621" font-size="17" fill="#E5A54B">边界：v0.3.0 为内置虚构 K-01 证据 + 可下载源文件包；真实上传解析 / RAG / G1–G5 / 登录鉴权列入正式版。</text>
+  </g>
+  <g id="page-footer" data-pptx-role="footer" data-pptx-bounds="80 660 1120 44">
+    <text x="80" y="688" font-size="16" fill="#5F7080">IronProof 铁证 ｜ 本页演示数据均为虚构（K Mobility / K-01）</text>
+    <text x="1200" y="688" font-size="16" fill="#5F7080" text-anchor="end">04 / 10</text>
+  </g>
+</svg>

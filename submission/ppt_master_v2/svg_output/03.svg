@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" lang="zh-CN" font-family="Microsoft YaHei, Arial, PingFang SC, sans-serif" font-size="24" data-pptx-page-role="content">
+  <g id="bg" data-pptx-role="background" data-pptx-bounds="0 0 1280 720">
+    <rect x="0" y="0" width="1280" height="720" fill="#0E1116"/>
+    <rect x="0" y="0" width="1280" height="6" fill="#17A673"/>
+  </g>
+  <g id="page-title" data-pptx-bounds="80 56 1120 108">
+    <rect x="80" y="64" width="92" height="34" rx="8" fill="#0F2419" stroke="#17A673"/>
+    <text x="126" y="88" font-size="18" fill="#34D399" text-anchor="middle" font-weight="bold">时 机</text>
+    <text x="80" y="146" font-size="40" font-weight="bold" fill="#F7F4EE">在盐城做汽配质量 AI，是地理套利。</text>
+  </g>
+  <g id="why-yancheng" data-pptx-bounds="80 190 540 396">
+    <rect x="80" y="200" width="540" height="376" rx="14" fill="#141C24" stroke="#233140"/>
+    <text x="112" y="246" font-size="24" font-weight="bold" fill="#34D399">为什么是盐城</text>
+    <text x="112" y="316" font-size="44" font-weight="bold" fill="#F7F4EE">4<tspan font-size="20" fill="#9FB0BF"> 家整车企业</tspan><tspan x="112" dy="72" font-size="44" font-weight="bold" fill="#F7F4EE">800+</tspan><tspan font-size="20" fill="#9FB0BF"> 家汽配零部件企业</tspan></text>
+    <text x="112" y="472" font-size="21" fill="#C9D1D9">▪ 30 分钟车程触达目标客户</text>
+    <text x="112" y="512" font-size="21" fill="#C9D1D9">▪ 中韩产业园：韩语客诉是日常</text>
+    <text x="112" y="552" font-size="21" fill="#C9D1D9">▪ OPC 社区盐城站 2026-11 落地</text>
+  </g>
+  <g id="why-now" data-pptx-bounds="660 190 540 396">
+    <rect x="660" y="200" width="540" height="376" rx="14" fill="#141C24" stroke="#233140"/>
+    <text x="692" y="246" font-size="24" font-weight="bold" fill="#34D399">为什么是现在</text>
+    <text x="692" y="304" font-size="21" fill="#F7F4EE">✓ OpenCSG 网关统一模型调用、计费、账本<tspan x="692" dy="34" font-size="18" fill="#9FB0BF">一个入口，成本与可观测性可控</tspan></text>
+    <text x="692" y="398" font-size="21" fill="#F7F4EE">✓ 模型角色化配置，可替换<tspan x="692" dy="34" font-size="18" fill="#9FB0BF">FAST / REASONING 分工，不绑定单一模型</tspan></text>
+    <text x="692" y="492" font-size="21" fill="#F7F4EE">✓ 主机厂对证据与时效的要求只会更严<tspan x="692" dy="34" font-size="18" fill="#9FB0BF">中小厂买不起 5 人质量部，买得起 AI 副驾驶</tspan></text>
+  </g>
+  <g id="expansion-path" data-pptx-bounds="80 606 1120 44">
+    <text x="80" y="636" font-size="21" font-weight="bold" fill="#9FB0BF">盐城试点 <tspan fill="#34D399">→</tspan> 长三角汽配带 <tspan fill="#34D399">→</tspan> 全国 / 全球汽车供应链<tspan font-size="17" fill="#5F7080">　（扩展示意，非承诺）</tspan></text>
+  </g>
+  <g id="page-footer" data-pptx-role="footer" data-pptx-bounds="80 660 1120 44">
+    <text x="80" y="688" font-size="16" fill="#5F7080">IronProof 铁证 ｜ 本页演示数据均为虚构（K Mobility / K-01）</text>
+    <text x="1200" y="688" font-size="16" fill="#5F7080" text-anchor="end">03 / 10</text>
+  </g>
+</svg>

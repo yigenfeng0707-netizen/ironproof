@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" lang="zh-CN" font-family="Microsoft YaHei, Arial, PingFang SC, sans-serif" font-size="24" data-pptx-page-role="content">
+  <g id="bg" data-pptx-role="background" data-pptx-bounds="0 0 1280 720">
+    <rect x="0" y="0" width="1280" height="720" fill="#0E1116"/>
+    <rect x="0" y="0" width="1280" height="6" fill="#17A673"/>
+  </g>
+  <g id="page-title" data-pptx-bounds="80 56 1120 108">
+    <rect x="80" y="64" width="92" height="34" rx="8" fill="#0F2419" stroke="#17A673"/>
+    <text x="126" y="88" font-size="18" fill="#34D399" text-anchor="middle" font-weight="bold">技 术</text>
+    <text x="80" y="146" font-size="40" font-weight="bold" fill="#F7F4EE">确定性校验 + 服务端快照，不让模型「自由发挥」</text>
+  </g>
+  <g id="layer-evidence" data-pptx-bounds="80 178 1120 96">
+    <rect x="80" y="184" width="1120" height="86" rx="12" fill="#141C24" stroke="#233140"/>
+    <rect x="104" y="208" width="120" height="38" rx="8" fill="#0F2419" stroke="#17A673"/>
+    <text x="164" y="232" font-size="17" fill="#34D399" text-anchor="middle" font-weight="bold">证据层</text>
+    <text x="248" y="234" font-size="19" fill="#F7F4EE">虚构 K-01 结构化证据 E-01–E-06 + 可下载源文件包（.eml / .xlsx / 照片 / 历史 8D PDF）</text>
+  </g>
+  <g id="layer-gateway" data-pptx-bounds="80 274 1120 122">
+    <text x="640" y="291" font-size="14" fill="#17A673" text-anchor="middle">▼</text>
+    <rect x="80" y="292" width="1120" height="96" rx="12" fill="#0F2419" stroke="#17A673"/>
+    <rect x="104" y="316" width="224" height="44" rx="8" fill="#17A673"/>
+    <text x="216" y="344" font-size="15" fill="#0E1116" text-anchor="middle" font-weight="bold">OpenCSG 网关 · 唯一出口</text>
+    <text x="348" y="326" font-size="17" fill="#C9D1D9">角色化 env：FAST / REASONING = deepseek-v4.1-flash-1214　·　自检 24 模型可用<tspan x="348" dy="28">429/5xx 重试 2 次 + 角色降级　·　401/403 不重试　·　Key 仅存 /secrets</tspan></text>
+  </g>
+  <g id="layer-validators" data-pptx-bounds="80 396 1120 132">
+    <text x="640" y="413" font-size="14" fill="#17A673" text-anchor="middle">▼</text>
+    <rect x="80" y="408" width="1120" height="108" rx="12" fill="#141C24" stroke="#B7791F"/>
+    <rect x="104" y="432" width="232" height="44" rx="8" fill="#B7791F"/>
+    <text x="220" y="460" font-size="15" fill="#0E1116" text-anchor="middle" font-weight="bold">确定性校验 · 不信任模型</text>
+    <text x="360" y="440" font-size="17" fill="#C9D1D9">证据白名单 E-01–E-06　·　无证据降为低置信　·　5Why 遇 gap 即停<tspan x="360" dy="28">根因强制 proposed　·　未签批 D4 强制 pending_gate　·　导出 409</tspan><tspan x="360" dy="28">37/42 冲突程序并列　·　剔除 gap=true 等内部标记</tspan></text>
+  </g>
+  <g id="layer-delivery" data-pptx-bounds="80 528 1120 100">
+    <text x="640" y="545" font-size="14" fill="#17A673" text-anchor="middle">▼</text>
+    <rect x="80" y="534" width="1120" height="76" rx="12" fill="#141C24" stroke="#233140"/>
+    <rect x="104" y="556" width="140" height="38" rx="8" fill="#0F2419" stroke="#17A673"/>
+    <text x="174" y="580" font-size="17" fill="#34D399" text-anchor="middle" font-weight="bold">快照交付</text>
+    <text x="268" y="580" font-size="18" fill="#F7F4EE">d4_id / report_id（32 LRU）→ 8D DOCX（DRAFT 水印 + 证据索引 + 签批表）+ 脱敏账本 / CSV</text>
+  </g>
+  <g id="boundary-note" data-pptx-bounds="80 630 1120 28">
+    <text x="80" y="648" font-size="16" fill="#9FB0BF">上传解析 / RAG / 视觉 / 登录鉴权 = 正式版范围，今天不假装已做。</text>
+  </g>
+  <g id="page-footer" data-pptx-role="footer" data-pptx-bounds="80 660 1120 44">
+    <text x="80" y="688" font-size="16" fill="#5F7080">IronProof 铁证 ｜ 本页演示数据均为虚构（K Mobility / K-01）</text>
+    <text x="1200" y="688" font-size="16" fill="#5F7080" text-anchor="end">06 / 10</text>
+  </g>
+</svg>

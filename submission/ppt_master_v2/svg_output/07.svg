@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" lang="zh-CN" font-family="Microsoft YaHei, Arial, PingFang SC, sans-serif" font-size="24" data-pptx-page-role="content">
+  <g id="bg" data-pptx-role="background" data-pptx-bounds="0 0 1280 720">
+    <rect x="0" y="0" width="1280" height="720" fill="#0E1116"/>
+    <rect x="0" y="0" width="1280" height="6" fill="#17A673"/>
+  </g>
+  <g id="page-title" data-pptx-bounds="80 56 1120 108">
+    <rect x="80" y="64" width="128" height="34" rx="8" fill="#0F2419" stroke="#17A673"/>
+    <text x="144" y="88" font-size="18" fill="#34D399" text-anchor="middle" font-weight="bold">硬证据</text>
+    <text x="80" y="146" font-size="40" font-weight="bold" fill="#F7F4EE">可评测 · 可拦截 · 可算账——把「信 AI」变成「可验证」</text>
+  </g>
+  <g id="col-eval" data-pptx-bounds="80 186 357 366">
+    <rect x="80" y="192" width="357" height="354" rx="14" fill="#141C24" stroke="#233140"/>
+    <text x="104" y="234" font-size="20" font-weight="bold" fill="#34D399">可评测</text>
+    <text x="104" y="312" font-size="60" font-weight="bold" fill="#F7F4EE">28/28<tspan font-size="22" fill="#34D399"> PASS</tspan></text>
+    <text x="104" y="348" font-size="16" fill="#9FB0BF">离线规则基线 · 不等同模型准确率</text>
+    <text x="104" y="404" font-size="19" fill="#C9D1D9">▪ 11 项单元测试全过</text>
+    <text x="104" y="444" font-size="19" fill="#C9D1D9">▪ 28 条含冲突 / 注入 / 门禁用例</text>
+    <text x="104" y="484" font-size="19" fill="#9FB0BF">▪ 30 条质量盲评 1/17 前补齐</text>
+    <text x="104" y="524" font-size="16" fill="#5F7080">诚实口径：规则评测 ≠ 质量准确率</text>
+  </g>
+  <g id="col-block" data-pptx-bounds="461 186 357 366">
+    <rect x="461" y="192" width="357" height="354" rx="14" fill="#141C24" stroke="#233140"/>
+    <text x="485" y="234" font-size="20" font-weight="bold" fill="#E5A54B">可拦截</text>
+    <text x="485" y="300" font-size="26" font-weight="bold" fill="#F7F4EE">定稿无证据 FACT <tspan fill="#F87171">0</tspan></text>
+    <text x="485" y="340" font-size="26" font-weight="bold" fill="#F7F4EE">未知证据引用 <tspan fill="#F87171">0</tspan></text>
+    <text x="485" y="380" font-size="26" font-weight="bold" fill="#F7F4EE">未签批导出放行 <tspan fill="#F87171">0</tspan></text>
+    <text x="485" y="420" font-size="26" font-weight="bold" fill="#F7F4EE">401 重试 <tspan fill="#F87171">0</tspan></text>
+    <text x="485" y="466" font-size="17" fill="#9FB0BF">Key 不入库 / 账本 / CSV / DOCX</text>
+    <text x="485" y="500" font-size="17" fill="#9FB0BF">每 IP 12 次/600s · 日预算 400k tokens</text>
+  </g>
+  <g id="col-cost" data-pptx-bounds="842 186 358 366">
+    <rect x="842" y="192" width="358" height="354" rx="14" fill="#141C24" stroke="#233140"/>
+    <text x="866" y="234" font-size="20" font-weight="bold" fill="#34D399">可算账</text>
+    <text x="866" y="304" font-size="40" font-weight="bold" fill="#F7F4EE">¥0.07–0.10<tspan font-size="17" fill="#9FB0BF"> / 单案</tspan></text>
+    <text x="866" y="348" font-size="16" fill="#9FB0BF">D4 + 一份 8D（估算，非账单）</text>
+    <text x="866" y="404" font-size="19" fill="#C9D1D9">▪ 15 次线上真实调用 · 0 错误</text>
+    <text x="866" y="444" font-size="19" fill="#C9D1D9">▪ 约 110.7k tokens · 约 ¥0.65</text>
+    <text x="866" y="484" font-size="19" fill="#C9D1D9">▪ DOCX 导出 0 模型调用</text>
+    <text x="866" y="524" font-size="16" fill="#5F7080">12/30 补测批次账本 CSV 已归档</text>
+  </g>
+  <g id="honest-note" data-pptx-bounds="80 566 1120 84">
+    <rect x="80" y="572" width="1120" height="72" rx="10" fill="#241A0E" stroke="#B7791F"/>
+    <text x="104" y="602" font-size="17" fill="#E5A54B">如实留档一次真实失败：T-08 D4 截断（8,025 tokens，502 truncated）→ 预算 6144→10240 修复关闭（T-09）。</text>
+    <text x="104" y="630" font-size="17" fill="#E5A54B">18 条结构化测试记录含失败与修复；Word 16.0 实开中/韩/英导出稿 4–5 页。</text>
+  </g>
+  <g id="page-footer" data-pptx-role="footer" data-pptx-bounds="80 660 1120 44">
+    <text x="80" y="688" font-size="16" fill="#5F7080">IronProof 铁证 ｜ 本页演示数据均为虚构（K Mobility / K-01）</text>
+    <text x="1200" y="688" font-size="16" fill="#5F7080" text-anchor="end">07 / 10</text>
+  </g>
+</svg>

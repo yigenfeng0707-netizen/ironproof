@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" lang="zh-CN" font-family="Microsoft YaHei, Arial, PingFang SC, sans-serif" font-size="24" data-pptx-page-role="content">
+  <g id="bg" data-pptx-role="background" data-pptx-bounds="0 0 1280 720">
+    <rect x="0" y="0" width="1280" height="720" fill="#0E1116"/>
+    <rect x="0" y="0" width="1280" height="6" fill="#17A673"/>
+  </g>
+  <g id="page-title" data-pptx-bounds="80 56 1120 108">
+    <rect x="80" y="64" width="128" height="34" rx="8" fill="#0F2419" stroke="#17A673"/>
+    <text x="144" y="88" font-size="18" fill="#34D399" text-anchor="middle" font-weight="bold">现场 DEMO</text>
+    <text x="80" y="146" font-size="40" font-weight="bold" fill="#F7F4EE">约 40 秒出 D4 + 一份 8D，中/韩/英按需切换<tspan font-size="22" fill="#E5A54B">（数据均为虚构）</tspan></text>
+  </g>
+  <g id="screen-evidence" data-pptx-bounds="80 178 545 204">
+    <rect x="80" y="186" width="545" height="190" rx="12" fill="#141C24" stroke="#233140"/>
+    <text x="104" y="222" font-size="19" font-weight="bold" fill="#34D399">① 证据台账 · 冲突并列</text>
+    <rect x="104" y="240" width="230" height="44" rx="8" fill="#0F2419" stroke="#17A673"/>
+    <text x="219" y="268" font-size="17" fill="#34D399" text-anchor="middle">[E-01] 邮件第2段：37 件</text>
+    <rect x="354" y="240" width="230" height="44" rx="8" fill="#0F2419" stroke="#B7791F"/>
+    <text x="469" y="268" font-size="17" fill="#E5A54B" text-anchor="middle">[E-02] Sheet1!D14：42 件</text>
+    <rect x="104" y="298" width="480" height="40" rx="8" fill="#2A1215" stroke="#B91C1C"/>
+    <text x="344" y="324" font-size="17" fill="#F87171" text-anchor="middle">数量冲突待人工核实 · 源文件可下载核对</text>
+    <text x="104" y="360" font-size="15" fill="#5F7080">铁证不替人选，两个数字都摆出来</text>
+  </g>
+  <g id="screen-d4" data-pptx-bounds="655 178 545 204">
+    <rect x="655" y="186" width="545" height="190" rx="12" fill="#141C24" stroke="#233140"/>
+    <text x="679" y="222" font-size="19" font-weight="bold" fill="#34D399">② D4 根因假设（OpenCSG 实时）</text>
+    <text x="679" y="262" font-size="16" fill="#C9D1D9">H1 机·夹具定位销磨损　<tspan fill="#34D399">置信 medium ▮▮▮▯</tspan></text>
+    <text x="679" y="292" font-size="16" fill="#C9D1D9">H2 料·焊丝批次波动　　　<tspan fill="#34D399">置信 medium ▮▮▮▯</tspan></text>
+    <text x="679" y="322" font-size="16" fill="#9FB0BF">H3 法·参数偏移　　　　　<tspan fill="#5F7080">置信 low ▮▮▯▯</tspan></text>
+    <text x="679" y="352" font-size="15" fill="#E5A54B">5Why 遇证据缺口即停 ·「证据不足」是合法结论</text>
+  </g>
+  <g id="screen-g3" data-pptx-bounds="80 398 545 204">
+    <rect x="80" y="406" width="545" height="190" rx="12" fill="#141C24" stroke="#233140"/>
+    <text x="104" y="442" font-size="19" font-weight="bold" fill="#34D399">③ G3 演示签批 → 8D 生成</text>
+    <circle cx="170" cy="500" r="36" fill="none" stroke="#34D399" stroke-width="4" stroke-dasharray="10 6"/>
+    <text x="170" y="507" font-size="22" font-weight="bold" fill="#34D399" text-anchor="middle">G3</text>
+    <text x="170" y="556" font-size="14" fill="#34D399" text-anchor="middle">已签批（演示）</text>
+    <text x="262" y="490" font-size="16" fill="#C9D1D9">选 H1 签批后 → 中文 / 韩语 8D<tspan x="262" dy="30">D4 显示「G3 已签批（演示）」</tspan></text>
+    <text x="262" y="562" font-size="16" fill="#F87171">未签批导出 → 409 拒绝</text>
+  </g>
+  <g id="screen-docx" data-pptx-bounds="655 398 545 204">
+    <rect x="655" y="406" width="545" height="190" rx="12" fill="#141C24" stroke="#233140"/>
+    <text x="679" y="442" font-size="19" font-weight="bold" fill="#34D399">④ DOCX 导出 + 调用账本</text>
+    <rect x="679" y="460" width="180" height="38" rx="8" fill="#241A0E" stroke="#B7791F"/>
+    <text x="769" y="485" font-size="15" fill="#E5A54B" text-anchor="middle">DRAFT 水印 · 证据索引</text>
+    <text x="879" y="485" font-size="16" fill="#C9D1D9">8D_K-01_zh_v1.docx</text>
+    <text x="679" y="530" font-size="17" fill="#F7F4EE" font-weight="bold">累计 15 次真实调用 · 0 错误<tspan fill="#34D399"> · 约 ¥0.65</tspan></text>
+    <text x="679" y="562" font-size="15" fill="#5F7080">12/30 补测 D4 + 8D 均 200 · 脱敏账本 CSV 已归档</text>
+  </g>
+  <g id="demo-bottom" data-pptx-bounds="80 614 1120 36">
+    <text x="80" y="640" font-size="18" fill="#34D399">www.modelscope.cn/studios/gsym236998/ironproof<tspan fill="#9FB0BF">　备用：3 分钟实拍视频 · 断网 30 秒内标注「离线回放」切换</tspan></text>
+  </g>
+  <g id="page-footer" data-pptx-role="footer" data-pptx-bounds="80 660 1120 44">
+    <text x="80" y="688" font-size="16" fill="#5F7080">IronProof 铁证 ｜ 本页演示数据均为虚构（K Mobility / K-01）</text>
+    <text x="1200" y="688" font-size="16" fill="#5F7080" text-anchor="end">05 / 10</text>
+  </g>
+</svg>

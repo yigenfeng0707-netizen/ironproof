@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" lang="zh-CN" font-family="Microsoft YaHei, Arial, PingFang SC, sans-serif" font-size="24" data-pptx-page-role="content">
+  <g id="bg" data-pptx-role="background" data-pptx-bounds="0 0 1280 720">
+    <rect x="0" y="0" width="1280" height="720" fill="#0E1116"/>
+    <rect x="0" y="0" width="1280" height="6" fill="#17A673"/>
+  </g>
+  <g id="page-title" data-pptx-bounds="80 56 1120 108">
+    <rect x="80" y="64" width="128" height="34" rx="8" fill="#0F2419" stroke="#17A673"/>
+    <text x="144" y="88" font-size="18" fill="#34D399" text-anchor="middle" font-weight="bold">商 业</text>
+    <text x="80" y="146" font-size="40" font-weight="bold" fill="#F7F4EE">工厂付订阅，OPC 顾问做杠杆<tspan font-size="22" fill="#E5A54B">（价格 = 假设，访谈验证中）</tspan></text>
+  </g>
+  <g id="pricing-cards" data-pptx-bounds="80 186 1120 268">
+    <rect x="80" y="196" width="357" height="248" rx="14" fill="#141C24" stroke="#17A673"/>
+    <text x="104" y="240" font-size="21" fill="#9FB0BF">工厂版</text>
+    <text x="104" y="304" font-size="44" font-weight="bold" fill="#F7F4EE">¥999<tspan font-size="20" fill="#9FB0BF"> / 月</tspan></text>
+    <text x="104" y="346" font-size="17" fill="#C9D1D9">含 15 案 / 月 · 三语 8D 草稿</text>
+    <text x="104" y="376" font-size="17" fill="#C9D1D9">证据台账 · 账本 · DOCX 导出</text>
+    <text x="104" y="418" font-size="15" fill="#34D399">单案模型成本 ¥0.07–0.10（估算）</text>
+    <rect x="461" y="196" width="357" height="248" rx="14" fill="#141C24" stroke="#233140"/>
+    <text x="485" y="240" font-size="21" fill="#9FB0BF">顾问版</text>
+    <text x="485" y="304" font-size="44" font-weight="bold" fill="#F7F4EE">¥399<tspan font-size="20" fill="#9FB0BF"> / 月 + 分成</tspan></text>
+    <text x="485" y="346" font-size="17" fill="#C9D1D9">一个顾问同时服务多家工厂</text>
+    <text x="485" y="376" font-size="17" fill="#C9D1D9">跨厂案件台账与术语复用</text>
+    <text x="485" y="418" font-size="15" fill="#9FB0BF">OPC（一人公司）模式的天然杠杆</text>
+    <rect x="842" y="196" width="358" height="248" rx="14" fill="#141C24" stroke="#233140"/>
+    <text x="866" y="240" font-size="21" fill="#9FB0BF">私有化</text>
+    <text x="866" y="304" font-size="38" font-weight="bold" fill="#F7F4EE">¥8–15 万<tspan font-size="20" fill="#9FB0BF"> / 年起</tspan></text>
+    <text x="866" y="346" font-size="17" fill="#C9D1D9">90 天 POC · 数据不出厂</text>
+    <text x="866" y="376" font-size="17" fill="#C9D1D9">面向集团 / 一级供应商</text>
+    <text x="866" y="418" font-size="15" fill="#9FB0BF">路线图目标，非承诺</text>
+  </g>
+  <g id="roadmap" data-pptx-bounds="80 470 1120 140">
+    <rect x="80" y="478" width="1120" height="124" rx="12" fill="#141C24" stroke="#233140"/>
+    <text x="104" y="514" font-size="20" font-weight="bold" fill="#34D399">落地路线（要验证的目标）</text>
+    <text x="104" y="556" font-size="19" fill="#F7F4EE">30 天：3 家 Design Partner · 15 个脱敏案件<tspan fill="#17A673" font-weight="bold">　→　</tspan>90 天：10 家试用 · 3 位顾问<tspan fill="#17A673" font-weight="bold">　→　</tspan>180 天：30 家工厂 · 跨厂失效模式库 v1</text>
+    <text x="104" y="588" font-size="16" fill="#9FB0BF">后续：8D → APQP / PPAP → 审核准备（扩展示意，非承诺）</text>
+  </g>
+  <g id="boundary-note" data-pptx-bounds="80 626 1120 30">
+    <text x="80" y="648" font-size="16" fill="#9FB0BF">所有商业数字为待验证假设；无付费客户、无 LOI，绝不把推演当成绩。</text>
+  </g>
+  <g id="page-footer" data-pptx-role="footer" data-pptx-bounds="80 660 1120 44">
+    <text x="80" y="688" font-size="16" fill="#5F7080">IronProof 铁证 ｜ 本页演示数据均为虚构（K Mobility / K-01）</text>
+    <text x="1200" y="688" font-size="16" fill="#5F7080" text-anchor="end">09 / 10</text>
+  </g>
+</svg>

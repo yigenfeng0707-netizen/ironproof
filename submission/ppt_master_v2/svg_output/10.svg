@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" lang="zh-CN" font-family="Microsoft YaHei, Arial, PingFang SC, sans-serif" font-size="24" data-pptx-page-role="ending">
+  <g id="bg" data-pptx-role="background" data-pptx-bounds="0 0 1280 720">
+    <rect x="0" y="0" width="1280" height="720" fill="#0E1116"/>
+    <circle cx="640" cy="300" r="360" fill="#10281E" opacity="0.5"/>
+    <rect x="0" y="714" width="1280" height="6" fill="#17A673"/>
+  </g>
+  <g id="closing-message" data-pptx-bounds="80 110 1120 240">
+    <text x="640" y="190" font-size="44" font-weight="bold" fill="#F7F4EE" text-anchor="middle">让每一个像小林一样的质量工程师，<tspan x="640" dy="66" fill="#34D399">都不再独自熬到凌晨三点。</tspan></text>
+    <text x="640" y="316" font-size="24" fill="#9FB0BF" text-anchor="middle">让每一条根因都有证据，让每一份 8D 都站得住脚。</text>
+  </g>
+  <g id="team-card" data-pptx-bounds="80 372 540 180">
+    <rect x="80" y="380" width="540" height="164" rx="14" fill="#141C24" stroke="#233140"/>
+    <text x="104" y="420" font-size="20" font-weight="bold" fill="#34D399">团队（4 角色 · 名单提交前确认填入）</text>
+    <text x="104" y="458" font-size="18" fill="#F7F4EE">AI 工程 · 全栈 · 产品设计 · 质量内容<tspan x="104" dy="30" fill="#9FB0BF">外部 QA 顾问：IATF 16949 / 8D / 韩系客户（锁定中）</tspan><tspan x="104" dy="30" fill="#9FB0BF">17 天连续交付记录：Actions run · 失败迭代留档</tspan></text>
+  </g>
+  <g id="ask-card" data-pptx-bounds="660 372 540 180">
+    <rect x="660" y="380" width="540" height="164" rx="14" fill="#141C24" stroke="#17A673"/>
+    <text x="684" y="420" font-size="20" font-weight="bold" fill="#34D399">我们的请求</text>
+    <text x="684" y="458" font-size="18" fill="#F7F4EE">▪ 设计伙伴 / 试点工厂（脱敏或虚构数据试用）<tspan x="684" dy="30">▪ 盐城 OPC 社区入驻与本地对接</tspan><tspan x="684" dy="30">▪ 算力与模型额度支持（只说能承接的）</tspan></text>
+  </g>
+  <g id="compliance-note" data-pptx-bounds="80 570 1120 40">
+    <text x="640" y="598" font-size="16" fill="#5F7080" text-anchor="middle">演示与测试数据均为虚构（K Mobility / K-01）· AI 输出为草稿，须由具备资质人员审核签批 · 模型调用经 OpenCSG 网关，Key 不入库</text>
+  </g>
+  <g id="page-footer" data-pptx-role="footer" data-pptx-bounds="80 660 1120 44">
+    <text x="80" y="688" font-size="16" fill="#5F7080">铁证 IronProof · 面向汽配产业的证据驱动 8D 质量智能体</text>
+    <text x="1200" y="688" font-size="16" fill="#5F7080" text-anchor="end">10 / 10</text>
+  </g>
+</svg>

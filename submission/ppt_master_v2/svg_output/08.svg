@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" lang="zh-CN" font-family="Microsoft YaHei, Arial, PingFang SC, sans-serif" font-size="24" data-pptx-page-role="content">
+  <g id="bg" data-pptx-role="background" data-pptx-bounds="0 0 1280 720">
+    <rect x="0" y="0" width="1280" height="720" fill="#0E1116"/>
+    <rect x="0" y="0" width="1280" height="6" fill="#17A673"/>
+  </g>
+  <g id="page-title" data-pptx-bounds="80 56 1120 108">
+    <rect x="80" y="64" width="92" height="34" rx="8" fill="#0F2419" stroke="#17A673"/>
+    <text x="126" y="88" font-size="18" fill="#34D399" text-anchor="middle" font-weight="bold">进 展</text>
+    <text x="80" y="146" font-size="40" font-weight="bold" fill="#F7F4EE">17 天从零到线上：12/24 启动，今天公网可跑</text>
+  </g>
+  <g id="milestone-line" data-pptx-bounds="80 180 1120 190">
+    <line x1="110" y1="270" x2="1170" y2="270" stroke="#233140" stroke-width="4"/>
+    <circle cx="150" cy="270" r="9" fill="#34D399"/>
+    <text x="150" y="238" font-size="19" font-weight="bold" fill="#F7F4EE" text-anchor="middle">12/24<tspan x="150" dy="62" font-size="15" fill="#9FB0BF">选题 · 报名</tspan></text>
+    <circle cx="320" cy="270" r="9" fill="#34D399"/>
+    <text x="320" y="238" font-size="19" font-weight="bold" fill="#F7F4EE" text-anchor="middle">12/25<tspan x="320" dy="62" font-size="15" fill="#9FB0BF">v0.2 上线 · 网关贯通</tspan></text>
+    <circle cx="490" cy="270" r="9" fill="#34D399"/>
+    <text x="490" y="238" font-size="19" font-weight="bold" fill="#F7F4EE" text-anchor="middle">12/26<tspan x="490" dy="62" font-size="15" fill="#9FB0BF">v0.3 DOCX · 黄金集</tspan></text>
+    <circle cx="680" cy="270" r="12" fill="#17A673" stroke="#34D399" stroke-width="3"/>
+    <text x="680" y="238" font-size="19" font-weight="bold" fill="#34D399" text-anchor="middle">12/30<tspan x="680" dy="62" font-size="15" fill="#34D399">唤醒恢复 · 保活上线 · 账本留档</tspan></text>
+    <circle cx="880" cy="270" r="9" fill="#5F7080"/>
+    <text x="880" y="238" font-size="19" font-weight="bold" fill="#9FB0BF" text-anchor="middle">1/3<tspan x="880" dy="62" font-size="15" fill="#5F7080">评测基线 · 走查</tspan></text>
+    <circle cx="1010" cy="270" r="9" fill="#5F7080"/>
+    <text x="1010" y="238" font-size="19" font-weight="bold" fill="#9FB0BF" text-anchor="middle">1/7<tspan x="1010" dy="62" font-size="15" fill="#5F7080">提交 v1</tspan></text>
+    <circle cx="1140" cy="270" r="9" fill="#B7791F"/>
+    <text x="1140" y="238" font-size="19" font-weight="bold" fill="#E5A54B" text-anchor="middle">1/10<tspan x="1140" dy="62" font-size="15" fill="#E5A54B">18:00 官方截止</tspan></text>
+  </g>
+  <g id="delivered-chips" data-pptx-bounds="80 396 1120 118">
+    <text x="80" y="424" font-size="20" font-weight="bold" fill="#9FB0BF">已交付</text>
+    <rect x="80" y="440" width="252" height="30" rx="15" fill="#0F2419" stroke="#17A673"/><text x="206" y="461" font-size="15" fill="#34D399" text-anchor="middle">OpenCSG 实时 D4 / 8D</text>
+    <rect x="344" y="440" width="216" height="30" rx="15" fill="#0F2419" stroke="#17A673"/><text x="452" y="461" font-size="15" fill="#34D399" text-anchor="middle">三语 DRAFT DOCX</text>
+    <rect x="572" y="440" width="204" height="30" rx="15" fill="#0F2419" stroke="#17A673"/><text x="674" y="461" font-size="15" fill="#34D399" text-anchor="middle">K-01 源文件包</text>
+    <rect x="788" y="440" width="180" height="30" rx="15" fill="#0F2419" stroke="#17A673"/><text x="878" y="461" font-size="15" fill="#34D399" text-anchor="middle">脱敏账本 / CSV</text>
+    <rect x="980" y="440" width="220" height="30" rx="15" fill="#0F2419" stroke="#17A673"/><text x="1090" y="461" font-size="15" fill="#34D399" text-anchor="middle">Actions 部署 + 保活</text>
+    <rect x="80" y="478" width="204" height="30" rx="15" fill="#0F2419" stroke="#17A673"/><text x="182" y="499" font-size="15" fill="#34D399" text-anchor="middle">Pages 离线降级</text>
+    <rect x="296" y="478" width="180" height="30" rx="15" fill="#0F2419" stroke="#17A673"/><text x="386" y="499" font-size="15" fill="#34D399" text-anchor="middle">18 条测试记录</text>
+    <rect x="488" y="478" width="150" height="30" rx="15" fill="#0F2419" stroke="#17A673"/><text x="563" y="499" font-size="15" fill="#34D399" text-anchor="middle">成本说明</text>
+    <rect x="650" y="478" width="220" height="30" rx="15" fill="#0F2419" stroke="#17A673"/><text x="760" y="499" font-size="15" fill="#34D399" text-anchor="middle">本地 Docker 回放镜像</text>
+  </g>
+  <g id="honest-user-evidence" data-pptx-bounds="80 528 1120 122">
+    <rect x="80" y="534" width="1120" height="110" rx="12" fill="#2A1215" stroke="#B91C1C"/>
+    <text x="104" y="568" font-size="20" font-weight="bold" fill="#F87171">用户证据如实：截至 12/30，已归档访谈 0 场 · Design Partner 0 家 · LOI 0 份</text>
+    <text x="104" y="604" font-size="17" fill="#C9D1D9">访谈提纲、QA 顾问评审表（30 条中韩英术语盲评）、试用反馈表与合规红线已备齐，</text>
+    <text x="104" y="630" font-size="17" fill="#C9D1D9">1/3–1/7 真实执行后回填本页——绝不编造。</text>
+  </g>
+  <g id="page-footer" data-pptx-role="footer" data-pptx-bounds="80 660 1120 44">
+    <text x="80" y="688" font-size="16" fill="#5F7080">IronProof 铁证 ｜ 本页演示数据均为虚构（K Mobility / K-01）</text>
+    <text x="1200" y="688" font-size="16" fill="#5F7080" text-anchor="end">08 / 10</text>
+  </g>
+</svg>
