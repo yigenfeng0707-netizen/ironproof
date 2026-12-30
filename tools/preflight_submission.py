@@ -40,14 +40,14 @@ REQUIRED_FILES = [
     "studio/tests/golden.jsonl", "studio/tests/eval_golden.py",
     "studio/app/static/demo/k01/README.md", "studio/app/static/demo/k01/k01_complaint.eml",
     "studio/app/static/demo/k01/k01_inspection.xlsx", "studio/app/static/demo/k01/k01_8d_history_2025.pdf",
-    "submission/IronProof_PPT_v1.pdf", "submission/IronProof_PPT_v1.pptx",
+    "submission/IronProof_PPT_v2.pdf", "submission/IronProof_PPT_v2.pptx",
     "submission/IronProof_PPT_v1_逐页内容与讲稿.md", "submission/IronProof_作品说明_v1.md",
     "submission/IronProof_3分钟实拍视频_分镜与口播.md", "submission/OpenCSG提交页_字段核对清单.md",
     "submission/assets/ui-evidence.png", "submission/assets/ui-rootcause.png",
     "submission/assets/ui-report.png", "submission/assets/ui-ledger.png",
     "07_专家团集体评估_v0.3.0.md",
 ]
-OPTIONAL_FILES = ["submission/IronProof_Demo_3min_v1.mp4", "submission/OpenCSG_提交回执.png"]
+OPTIONAL_FILES = ["submission/IronProof_Demo_3min_v1.mp4", "submission/OpenCSG_提交回执.png", "submission/IronProof_PPT_v1.pdf", "submission/IronProof_PPT_v1.pptx"]
 
 
 def iter_files():

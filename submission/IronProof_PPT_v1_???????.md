@@ -1,6 +1,6 @@
 # 铁证 IronProof · 路演 PPT v1 逐页内容与讲稿（10 页 · 口径冻结版）
 
-> **视觉增强版（v2）已生成**：`submission/IronProof_PPT_v2.pptx`（全原生可编辑图形，PPT Master 逐页 SVG 源稿见 `submission/ppt_master_v2/svg_output/`）与同版 `IronProof_PPT_v2.pdf`；口径与本文件 12/30 版一致（15 次调用 / 18 条记录 / ¥0.65）。v1 PPTX/PDF 保留作备份，两版任选其一提交。
+> **视觉增强版（v2）已生成并确认为提交版**：`submission/IronProof_PPT_v2.pptx`（全原生可编辑图形，PPT Master 逐页 SVG 源稿见 `submission/ppt_master_v2/svg_output/`）与同版 `IronProof_PPT_v2.pdf`；口径与本文件 12/30 版一致（15 次调用 / 18 条记录 / ¥0.65）。v1 PPTX/PDF 保留作备份。
 
 > **生成日期**：2026-12-26 ｜ **对应线上版本**：v0.3.0（魔搭创空间 `gsym236998/ironproof`）｜ **目标时长**：7:00（6–8 分钟），另附 3 分钟电梯版。
 > **口径原则**：本文件为 `05_路演PPT大纲与逐页讲稿.md` 的**实况冻结版**——所有 `【】` 占位符已用 v0.3.0 线上实测替换；**未发生的访谈、试用、顾问意见一律写明「待 12/27–1/7 执行」，绝不编造**；目标态能力（真实文件解析、RAG/视觉、G1–G5、登录鉴权）明确标为「正式版」。

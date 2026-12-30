@@ -14,7 +14,7 @@
 | 5 | 备用链接（如页面支持） | `https://yigenfeng0707-netizen.github.io/ironproof/`（静态离线降级） | Pages Actions `#51889153002` 全绿 | 确认禁用 AI/DOCX/账本按钮、0 console error | ☐ |
 | 6 | 代码仓库 | `https://github.com/yigenfeng0707-netizen/ironproof`（公开 main） | 当前 HEAD `88cc9e8`（`.git/refs/heads/main`），以远程 main 为准 | 公开可访问、无 Key、Actions 全绿 | ☐ |
 | 7 | **演示视频** | `submission/IronProof_Demo_3min_v1.mp4`（3 分钟实拍，H.264 ≤20MB） | 分镜脚本 `submission/IronProof_3分钟实拍视频_分镜与口播.md` | 真实调用、虚构声明、字幕正常、音画同步 | ☐ |
-| 8 | PPT / 作品材料 | `submission/IronProof_PPT_v1.pdf`（10 页）+ `IronProof_作品说明_v1.md` | 逐页讲稿 `IronProof_PPT_v1_逐页内容与讲稿.md` | ≤10 页、中/韩文字体正常、无 `【】` 占位 | ☐ |
+| 8 | PPT / 作品材料 | **`submission/IronProof_PPT_v2.pdf`（10 页视觉增强版，已确认为提交版）** + `IronProof_作品说明_v1.md`；v1 PPT/PDF 保留作备份 | 逐页讲稿 `IronProof_PPT_v1_逐页内容与讲稿.md`（口径两版一致） | ≤10 页、中/韩文字体正常、无 `【】` 占位 | ☐ |
 | 9 | **作品材料网盘链接 + 提取码** | 打包 `submission/` + `docs/evals/` + K-01 虚构源文件包 + 测试记录/账本 CSV/成本说明/合规声明，上传网盘后填写真实链接与提取码 | 见下方「打包清单」 | 无痕窗口验证链接与提取码可下载；不含私密 Key/PAT | ☐ |
 | 10 | 模型接入说明 | OpenCSG 网关 `https://opencsg.com/aigateway/v1/chat/completions`；模型 `deepseek-v4.1-flash-1214`（env `OPENCSG_MODEL_FAST/REASONING`）；Key 仅 `/secrets`；`/v1/models` 自检；累计 15 次线上真实调用 0 错误（含 12/30 补测，账本 CSV 已归档） | `submission/IronProof_作品说明_v1.md` 第 4 条、根 README 第七节 | 与页面账本/CSV 可交叉验证 | ☐ |
 | 11 | 测试计划/结果 | 28 条离线规则黄金集 28/28 PASS + 11 项单测 + T-01~T-18 结构化记录（含失败迭代与 12/30 补测）+ 30 条质量盲评计划（1/17） | `docs/evals/test_records.md`、`eval_report_20261226.md`、`cost-note.md` | 区分规则评测与模型准确率；不虚报达标 | ☐ |
