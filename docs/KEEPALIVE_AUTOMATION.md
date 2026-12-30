@@ -25,7 +25,17 @@ git push origin main
 2. 点 **Run workflow** 手动跑一次，确认日志最后出现 `keepalive OK`；
 3. 之后每 15 分钟自动执行；若仓库 60 天无提交，GitHub 会暂停 scheduled workflow，需要重新启用。
 
-## 3. 注意事项与边界
+## 3. 线上验证记录（2026-12-30）
+
+- 已推送到 `yigenfeng0707-netizen/ironproof` 的 `main` 分支：
+  - 首次提交 `4ef1bfa`：新增工作流、说明、恢复手册与巡检脚本；
+  - 修复提交 `1af4e80`：修正 `model_check` 从 `ai.model_check` 读取。
+- 手动触发 `workflow_dispatch` 验证：
+  - run `52693266496`：**success**（`Wake ModelScope Studio page`、`Poll /healthz`、`Verify /api/meta is live` 全部通过）；
+  - 链接：`https://github.com/yigenfeng0707-netizen/ironproof/actions/runs/52693266496`。
+- 说明：首轮 run `52692918590` 因脚本按顶层读取 `model_check` 而失败，已修正并复测通过。
+
+## 4. 注意事项与边界
 
 - 这是“定时访问公开页面 + 健康检查”，不能绕过平台账号限制、资源到期或封禁；若魔搭后台显示空间被停止/到期，仍需空间所有者登录处理。
 - GitHub Actions 的 cron 在高负载时可能延迟数分钟；15 分钟间隔是保活巡检，不保证毫秒级实时在线。
