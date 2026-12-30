@@ -1,0 +1,59 @@
+name: Submission Preflight
+
+# 提交前自检：在真实 Python 3.11 环境重跑 tools/preflight_submission.py、
+# 单元测试与 28 条离线黄金集，并上传报告作为 Artifact。
+# 触发：手动 workflow_dispatch，或 submission/docs/tools 相关改动 push。
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "submission/**"
+      - "docs/evals/**"
+      - "tools/**"
+      - "studio/tests/**"
+      - "studio/app/**"
+      - ".github/workflows/preflight.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: Preflight + unit tests + golden eval
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Preflight red-line scan
+        run: |
+          python tools/preflight_submission.py | tee /tmp/preflight_stdout.txt
+
+      - name: Unit tests
+        run: |
+          python -m unittest discover -s studio/tests -v 2>&1 | tee /tmp/unittest.log
+
+      - name: Golden eval (offline deterministic rules)
+        run: |
+          python studio/tests/eval_golden.py 2>&1 | tee /tmp/golden.log
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preflight-reports
+          path: |
+            submission/preflight_report_*.md
+            /tmp/preflight_stdout.txt
+            /tmp/unittest.log
+            /tmp/golden.log
+          if-no-files-found: warn
+          retention-days: 30

@@ -20,7 +20,7 @@
 | T-11 | 12-26 00:19 | 线上回归 · v0.3.0 P0-6 | 正文冲突/内部标记净化 + G3 演示签批记录表 | 无 `gap=true/evidence_ids/why_chain`，DOCX 含三语签批表 | 中/韩 2 次调用 200；报告 0 内部标记，Word 实开 5 页，签批表正常；账本 2 条 | **PASS** | 17.2s/5,619；26.8s/8,667；14,286 / ¥0.08367 | `report_id=af454e9b0d24 / ac9a480036c3`；Actions `038df9c`（run `#51869641153`） |
 | T-12 | 12-26 | 离线确定性规则 · 黄金集 | `golden.jsonl` 28 条（校验/门禁/导出/网关 401/限流/注入/本地化） | 28/28 PASS，流程级硬门槛 0 违规 | **28 / 28 PASS（100%）**；含 401 单次尝试、限流 429、未签批 409、未知快照 404、37/42 冲突补齐、韩文附录无中文残留 | **PASS** | 离线，0 模型调用、0 成本 | `docs/evals/eval_report_20261226.md`、`eval_run_20261226.json` |
 
-## 二、补充边界与合规检查（T-13 ~ T-16）
+## 二、补充边界与合规检查（T-13 ~ T-18）
 
 | ID | 场景 | 期望 | 实际 | 结果 |
 |---|---|---|---|---|
@@ -29,6 +29,7 @@
 | T-15 | GitHub Pages 离线降级（`v0.3`） | live/offline 自动切换，AI/DOCX/账本/CSV 按钮禁用，0 console error | 横幅「静态演示 v0.3」，3 条示例假设、6 行示例账本 | **PASS** |
 | T-16 | 单元测试 `python -m unittest discover -s studio/tests -v` | 全绿 | **11 项 PASS**（DOCX 结构/门禁/冲突/本地化/LRU/确定性 + K-01 源文件包 3 项） | **PASS** |
 | T-17 | K-01 虚构源文件包 + 证据抽屉下载（P1-1，线上实测） | `.eml/.xlsx/照片/PDF` 200 可下载、定位键与前端一致、0 console error | Actions `39b52d8`（Deploy `#51878577654`、Pages `#51878577716`）全绿；5 个文件均 200；无头 Edge 点 E-01/E-02 下载链接切换正确，`k01_inspection.xlsx` 200（6,457 bytes，正确 MIME），0 console error；openpyxl/ZIP/XML 核对 `B12=1200`、`D14=SUM(D6:D13)=42`、`Sheet2!B7=7.8/B9=8.0` | **PASS** |
+| T-18 | 线上真实调用 · v0.3.0 补测（唤醒后留档） | D4 生成 4 条带证据假设；中文 8D（G3 签批 H1）完整生成；账本 CSV 可导出 | D4：200，`d4_id=6f3b8f7e565a`，4 条假设（H1 medium，支持证据 E-06/E-03），28.0s / 6,290 tokens（1,881/4,409，推理 1,968）/ ¥0.039034，trace `b74a498cf0f4`；8D：200，`report_id=20f6ecfb9dea`，27.1s / 7,587 tokens（2,955/4,632，推理 3,097）/ ¥0.042966，trace `618113e235ca`；`/api/ledger.csv` 归档 `docs/evals/ledger_redacted_20261230.csv`（24 列、2 行、13,877 tokens、¥0.0820、0 错误） | **PASS** |
 
 ## 三、失败迭代复盘（T-08）
 
