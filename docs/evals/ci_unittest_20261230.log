@@ -1,0 +1,18 @@
+test_bundle_files_exist_and_nonempty (test_demo_bundle.DemoBundleTests.test_bundle_files_exist_and_nonempty) ... ok
+test_eml_and_xlsx_locators (test_demo_bundle.DemoBundleTests.test_eml_and_xlsx_locators) ... ok
+test_ui_exposes_download_links_and_honest_scope (test_demo_bundle.DemoBundleTests.test_ui_exposes_download_links_and_honest_scope) ... ok
+test_conflict_parallel_and_internal_markers_scrubbed (test_export.ExportTests.test_conflict_parallel_and_internal_markers_scrubbed)
+37/42 冲突必须并列标注；正文不得残留 gap=true 等内部标记。 ... ok
+test_invalid_picked_falls_back_to_pending (test_export.ExportTests.test_invalid_picked_falls_back_to_pending) ... ok
+test_localized_hypothesis_statements (test_export.ExportTests.test_localized_hypothesis_statements)
+非中文 8D 附录 B 不得残留未翻译中文假设原文；模型本地化字段必须生效。 ... ok
+test_not_found_and_malformed_id (test_export.ExportTests.test_not_found_and_malformed_id) ... ok
+test_signed_export_all_languages (test_export.ExportTests.test_signed_export_all_languages) ... ok
+test_snapshot_lru_cap_and_determinism (test_export.ExportTests.test_snapshot_lru_cap_and_determinism) ... ok
+test_unsigned_report_blocked_and_d4_forced_pending (test_export.ExportTests.test_unsigned_report_blocked_and_d4_forced_pending) ... ok
+test_validator_rejects_root_cause_confirmation_before_g3 (test_export.ExportTests.test_validator_rejects_root_cause_confirmation_before_g3) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.068s
+
+OK
