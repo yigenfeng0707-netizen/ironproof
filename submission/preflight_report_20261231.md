@@ -15,5 +15,5 @@
 
 - [ ] 轮换 OpenCSG API Key 与 GitHub PAT，更新魔搭 `/secrets` 与 Actions Secret 并重新部署。
 - [ ] 真实完成 ≥3 场访谈、1 位 QA 顾问评审、≥1 份 Design Partner 反馈并回填 Q&A / PPT P8。
-- [ ] 录制并放入 3 分钟实拍视频：submission/IronProof_Demo_3min_v1.mp4（缺失）
+- [ ] 录制并放入 3 分钟实拍视频：submission/IronProof_Demo_3min_v1.mp4（已存在）
 - [ ] 上传网盘包并填写链接+提取码；由用户确认后点击 OpenCSG「提交作品」并保存回执截图。

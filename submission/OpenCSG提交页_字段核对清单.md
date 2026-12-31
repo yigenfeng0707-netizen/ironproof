@@ -13,7 +13,7 @@
 | 4 | **演示链接（主）** | `https://www.modelscope.cn/studios/gsym236998/ironproof` | 创空间公开页；**2026-12-30 13:55 巡检恢复运行（`/healthz`、`/api/meta` 200、`ai.mode=live`）**；展示名 v0.3.0 | 提交前再次巡检 `/healthz`、`/api/meta` 200；无痕窗口 + 手机蜂窝网打开，确认 iframe 中横幅「在线 AI 版 v0.3.0」 | ☐ |
 | 5 | 备用链接（如页面支持） | `https://yigenfeng0707-netizen.github.io/ironproof/`（静态离线降级） | Pages Actions `#51889153002` 全绿 | 确认禁用 AI/DOCX/账本按钮、0 console error | ☐ |
 | 6 | 代码仓库 | `https://github.com/yigenfeng0707-netizen/ironproof`（公开 main） | 公开 main；2026-12-31 已同步 12/31 成果（最新提交 `f1f42fe` + 口径补丁，以远程 main 为准） | 公开可访问、无 Key、Actions 全绿 | ☐ |
-| 7 | **演示视频** | `submission/IronProof_Demo_3min_v1.mp4`（3 分钟实拍，H.264 ≤20MB） | 分镜脚本 `submission/IronProof_3分钟实拍视频_分镜与口播.md` | 真实调用、虚构声明、字幕正常、音画同步 | ☐ |
+| 7 | **演示视频** | `submission/IronProof_Demo_3min_v1.mp4`（**3 分钟合成演示片**：10 张分镜画面含产品界面截图 + Windows 离线 TTS 中文旁白 + 硬字幕；1920×1080 H.264 / AAC 48kHz，180.87s，7.65MB；**非实拍/非实时录屏**；如实描述，不称“实拍”） | 分镜与口播脚本 `submission/IronProof_3分钟实拍视频_分镜与口播.md`（文首成品说明） | 规格/解码/抽帧/音量校验通过（12/31）；虚构声明、字幕与口径一致；**可选**：1/4–1/6 升级真实调用实拍并替换同名文件 | ☑ 合成版已出（提交前上传/填链接） |
 | 8 | PPT / 作品材料 | **`submission/IronProof_PPT_v2.pdf`（10 页视觉增强版，已确认为提交版）** + `IronProof_作品说明_v1.md`；v1 PPT/PDF 保留作备份 | 逐页讲稿 `IronProof_PPT_v1_逐页内容与讲稿.md`（口径两版一致） | ≤10 页、中/韩文字体正常、无 `【】` 占位 | ☐ |
 | 9 | **作品材料网盘链接 + 提取码** | 打包 `submission/` + `docs/evals/` + K-01 虚构源文件包 + 测试记录/账本 CSV/成本说明/合规声明，上传网盘后填写真实链接与提取码 | 见下方「打包清单」 | 无痕窗口验证链接与提取码可下载；不含私密 Key/PAT | ☐ |
 | 10 | 模型接入说明 | OpenCSG 网关 `https://opencsg.com/aigateway/v1/chat/completions`；模型 `deepseek-v4.1-flash-1214`（env `OPENCSG_MODEL_FAST/REASONING`）；Key 仅 `/secrets`；`/v1/models` 自检；当前账本 2 条（12/30 补测）、累计 15 次线上真实调用 0 错误（账本 CSV 已归档） | `submission/IronProof_作品说明_v1.md` 第 4 条、根 README 第七节 | 与页面账本/CSV 可交叉验证 | ☐ |
@@ -23,7 +23,7 @@
 ## 2. 网盘打包清单（放同一个压缩包，命名 `IronProof_作品材料_v1.zip`）
 
 - `submission/IronProof_PPT_v2.pdf`、`IronProof_PPT_v2.pptx`（提交版）、`IronProof_PPT_v1.pdf`、`.pptx`（备份）、`IronProof_PPT_v1_逐页内容与讲稿.md`、`IronProof_作品说明_v1.md`
-- `submission/IronProof_Demo_3min_v1.mp4` + `IronProof_3分钟实拍视频_分镜与口播.md`
+- `submission/IronProof_Demo_3min_v1.mp4`（合成演示片 v1，7.65MB / 180.87s，非实拍）+ `IronProof_3分钟实拍视频_分镜与口播.md`
 - `submission/assets/ui-*.png`（真实界面截图）
 - `docs/evals/eval_report_20261226.md`、`eval_run_20261226.json`、`test_records.md`、`cost-note.md`
 - `studio/tests/golden.jsonl`、`studio/app/static/demo/k01/`（K-01 虚构源文件包）
