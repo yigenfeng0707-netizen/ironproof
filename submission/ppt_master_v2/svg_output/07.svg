@@ -33,10 +33,11 @@
     <text x="866" y="234" font-size="20" font-weight="bold" fill="#34D399">可算账</text>
     <text x="866" y="304" font-size="40" font-weight="bold" fill="#F7F4EE">¥0.07–0.10<tspan font-size="17" fill="#9FB0BF"> / 单案</tspan></text>
     <text x="866" y="348" font-size="16" fill="#9FB0BF">D4 + 一份 8D（估算，非账单）</text>
-    <text x="866" y="404" font-size="19" fill="#C9D1D9">▪ 15 次线上真实调用 · 0 错误</text>
-    <text x="866" y="444" font-size="19" fill="#C9D1D9">▪ 约 110.7k tokens · 约 ¥0.65</text>
-    <text x="866" y="484" font-size="19" fill="#C9D1D9">▪ DOCX 导出 0 模型调用</text>
-    <text x="866" y="524" font-size="16" fill="#5F7080">12/30 补测批次账本 CSV 已归档</text>
+    <text x="866" y="398" font-size="18" fill="#C9D1D9">▪ 当前账本 2 条（12/30 补测）</text>
+    <text x="866" y="430" font-size="18" fill="#C9D1D9">▪ 累计 15 次 · 0 错误</text>
+    <text x="866" y="462" font-size="18" fill="#C9D1D9">▪ 约 110.7k tokens · 约 ¥0.65</text>
+    <text x="866" y="494" font-size="18" fill="#C9D1D9">▪ DOCX 导出 0 模型调用</text>
+    <text x="866" y="528" font-size="14" fill="#5F7080">历史批次归档 CSV；账本为进程内存态</text>
   </g>
   <g id="honest-note" data-pptx-bounds="80 566 1120 84">
     <rect x="80" y="572" width="1120" height="72" rx="10" fill="#241A0E" stroke="#B7791F"/>

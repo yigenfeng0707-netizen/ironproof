@@ -18,13 +18,13 @@
 
 5. **测试计划与结果**：
    - **离线确定性规则评测**：`studio/tests/golden.jsonl` 28 条，**28/28 PASS**（`docs/evals/eval_report_20261226.md`），覆盖证据白名单、无证据降置信、5Why 截断、G3 门禁、37/42 冲突并列、内部标记净化、三语本地化、DOCX 导出、网关 401 不重试、限流、提示注入、快照 LRU。**声明：此为服务端规则评测，不等同模型生成准确率。**
-   - 单元测试 **11 项 PASS**（`python -m unittest discover -s studio/tests -v`）；结构化测试记录 **T-01 ~ T-17**（`docs/evals/test_records.md`），含真实失败迭代 T-08（`502 truncated`，8,025 tokens / ¥0.052914）与 T-09 修复关闭（D4 预算 6144→10240、温度 0.4→0.3）。
-   - 线上真实 OpenCSG 调用累计 **13 次**（v0.3.0，约 96.8k tokens、估算约 ¥0.57、**0 错误**）；线上浏览器 E2E 7 次（51,373 tokens、¥0.30302、平均 22.5s、0 console error）；Word 16.0 COM 实开中/韩/英导出稿 4–5 页无修复提示。
+   - 单元测试 **11 项 PASS**（`python -m unittest discover -s studio/tests -v`）；结构化测试记录 **T-01 ~ T-18**（`docs/evals/test_records.md`），含真实失败迭代 T-08（`502 truncated`，8,025 tokens / ¥0.052914）与 T-09 修复关闭（D4 预算 6144→10240、温度 0.4→0.3）。
+   - 线上真实 OpenCSG 调用累计 **15 次**（v0.3.0，含 12/30 补测 2 次；约 110.7k tokens、估算约 ¥0.65、**0 错误**，12/30 批次已归档 `ledger_redacted_20261230.csv`）；12/25–26 历史批次线上浏览器 E2E 7 次（51,373 tokens、¥0.30302、平均 22.5s、0 console error）；Word 16.0 COM 实开中/韩/英导出稿 4–5 页无修复提示。
    - **待补（1/17 前）**：30 条专家标注质量盲评（D4 Top-3 命中率、韩语术语一致性目标 ≥98%、「少量修改后可发客户」比例）与 Design Partner 试用反馈；当前不虚报准确率与用户数。
 
 6. **运行成本**：按配置价目估算（输入 ¥2 / 输出 ¥8 每百万 tokens，非平台账单）；单次报告 6.3k–9.7k tokens / ¥0.035–0.063；一次完整演示（D4 + 一份 8D）约 13k–16k tokens / **¥0.07–0.10**；三语对照 4 次 31,114 tokens / ¥0.187634；DOCX 导出不调用模型、¥0。详见 `docs/evals/cost-note.md`。
 
-7. **赛期进展**：2026-12-24 全新选题与报名 → 12/25 网关贯通、v0.2.0 上线并实测 → 12/26 v0.3.0 DOCX 导出、K-01 虚构源文件包、28 条黄金集与口径冻结上线；公开 Demo `https://www.modelscope.cn/studios/gsym236998/ironproof`，备用静态页 `https://yigenfeng0707-netizen.github.io/ironproof/`，GitHub 仓库 `https://github.com/yigenfeng0707-netizen/ironproof`。均为赛期新增，无原有项目基础。
+7. **赛期进展**：2026-12-24 全新选题与报名 → 12/25 网关贯通、v0.2.0 上线并实测 → 12/26 v0.3.0 DOCX 导出、K-01 虚构源文件包、28 条黄金集与口径冻结上线；公开 Demo `https://www.modelscope.cn/studios/gsym236998/ironproof`（2026-12-30 13:55 巡检恢复运行：`/healthz` 与 `/api/meta` 200、`ai.mode=live`；免费实例休眠后需先打开创空间唤醒，**以提交时复核为准**），备用静态页 `https://yigenfeng0707-netizen.github.io/ironproof/`（2026-12-30 核验 HTTP 200 可用），GitHub 仓库 `https://github.com/yigenfeng0707-netizen/ironproof`。均为赛期新增，无原有项目基础。
 
 8. **合规与声明**：演示案件、客户（K Mobility）、证据与测试数据均为**虚构**，不含真实客户文件、个人数据或商业秘密；AI 输出为**草稿**，G3 签批为演示按钮状态（无登录鉴权），不替代具备资质人员的审核签批与第三方认证；未签批导出被程序拒绝（409），导出文件带 DRAFT 水印；API Key 仅存平台 Secret/环境变量并需轮换更新；调用账本与 CSV 脱敏；生成式 AI 用于编码辅助、演示数据合成与文案润色，均经人工审核；开源/字体/素材许可见 `THIRD_PARTY_LICENSES.md`，完整合规说明见 `docs/COMPLIANCE_PACK.md`。
 

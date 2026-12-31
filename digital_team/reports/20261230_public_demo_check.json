@@ -1,0 +1,40 @@
+{
+    "checked_at_utc":  "2026-12-30T05:37:20Z",
+    "timeout_sec":  30,
+    "expected_version":  "0.3.0",
+    "overall":  "FAIL",
+    "checks":  [
+                   {
+                       "name":  "main_healthz",
+                       "url":  "https://gsym236998-ironproof.ms.show/healthz",
+                       "status":  404,
+                       "elapsed_ms":  1100,
+                       "ok":  false,
+                       "detail":  "non-JSON or empty response"
+                   },
+                   {
+                       "name":  "main_api_meta",
+                       "url":  "https://gsym236998-ironproof.ms.show/api/meta",
+                       "status":  404,
+                       "elapsed_ms":  203,
+                       "ok":  false,
+                       "detail":  "non-JSON or empty response"
+                   },
+                   {
+                       "name":  "modelscope_studio",
+                       "url":  "https://www.modelscope.cn/studios/gsym236998/ironproof",
+                       "status":  200,
+                       "elapsed_ms":  953,
+                       "ok":  false,
+                       "detail":  "page reached but embedded Status=Expired"
+                   },
+                   {
+                       "name":  "github_pages",
+                       "url":  "https://yigenfeng0707-netizen.github.io/ironproof/",
+                       "status":  200,
+                       "elapsed_ms":  24103,
+                       "ok":  true,
+                       "detail":  "page reachable; IronProof marker present"
+                   }
+               ]
+}

@@ -28,3 +28,9 @@ submission/*.pdf
 submission/*.xlsx
 submission/*.zip
 submission/registration*.png
+
+# 本地构建/评审临时产物与离线工具（不进 Git；screenshots/视频素材本地保留）
+build/
+tools/bin/
+submission/ppt_master_v2/exports/
+submission/ppt_master_v2/validation/

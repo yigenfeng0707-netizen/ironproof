@@ -27,7 +27,7 @@
     <rect x="968" y="196" width="232" height="212" rx="14" fill="#141C24" stroke="#233140"/>
     <text x="992" y="244" font-size="34" font-weight="bold" fill="#34D399">04</text>
     <text x="992" y="284" font-size="24" font-weight="bold" fill="#F7F4EE">交付</text>
-    <text x="992" y="322" font-size="17" fill="#C9D1D9">DRAFT DOCX（水印+证据索引）<tspan x="992" dy="26">+ 脱敏调用账本 / CSV</tspan><tspan x="992" dy="26">每笔调用可核查</tspan></text>
+    <text x="992" y="322" font-size="17" fill="#C9D1D9">DRAFT DOCX + 证据索引<tspan x="992" dy="26">+ 脱敏调用账本 / CSV</tspan><tspan x="992" dy="26">每笔调用可核查</tspan></text>
   </g>
   <g id="before-after" data-pptx-bounds="80 440 1120 128">
     <text x="80" y="474" font-size="20" fill="#9FB0BF">证据散落　　　　<tspan fill="#34D399" font-weight="bold">→ 每条可点回源文件</tspan></text>
