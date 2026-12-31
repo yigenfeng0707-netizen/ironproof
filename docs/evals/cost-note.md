@@ -1,6 +1,6 @@
 # 成本说明（cost-note · 2026-12-26，v0.3.0 实测口径）
 
-> **估算口径**：`估算成本 = prompt_tokens / 1,000,000 × OPENCSG_PRICE_INPUT_PER_M + completion_tokens / 1,000,000 × OPENCSG_PRICE_OUTPUT_PER_M`。当前配置默认 **输入 ¥2 / 输出 ¥8 每百万 tokens**（均可通过魔搭创空间 `/variables` 调整）。reasoning tokens 包含在 completion 中按输出价计费。**此为按配置价目的估算，不是 OpenCSG 平台账单**，以平台实际结算为准。
+> **估算口径**：`估算成本 = prompt_tokens / 1,000,000 × OPENCSG_PRICE_INPUT_PER_M + completion_tokens / 1,000,000 × OPENCSG_PRICE_OUTPUT_PER_M`。当前配置默认 **输入 ¥2 / 输出 ¥8 每百万 tokens**（均可通过魔搭创空间 `/variables` 调整）。reasoning tokens 包含在 completion 中按输出价计费。**此为按配置价目的估算，不是 OpenCSG 平台账单**，以平台实际结算为准。2026-12-31 核对 OpenCSG API 市场 `deepseek-v4.1-flash-1214` 牌价（每百万 tokens）：忙时 08:00–22:00 输入 ¥2.20 / 输出 ¥8.80 / 缓存命中 ¥0.04，闲时 22:00–08:00 输入 ¥1.10 / 输出 ¥4.40 / 缓存命中 ¥0.02；本说明估算价 ¥2 / ¥8 介于忙时与闲时牌价之间（较忙时低约 9%），仅作量级估算。
 > **可核查证据**：页面「调用账本」、`GET /api/ledger?limit=60`、`GET /api/ledger.csv`（24 列，含 `prompt_tokens / completion_tokens / reasoning_tokens / total_tokens / cost_est_cny / trace_id / error_code`）；根 `README.md` 第七节线上实测回填；`docs/evals/test_records.md`。
 
 ## 1. 线上单次/单案实测

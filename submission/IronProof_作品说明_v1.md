@@ -14,7 +14,7 @@
    - **调用账本与脱敏 CSV**（24 列、UTF-8 BOM）：每次网关尝试（含失败/重试/降级/修复重试）记录模型、角色、端点、tokens（含推理）、延迟、估算成本、trace、错误码；不含 Key、Prompt 或证据/客户原文。
    - **护栏与降级**：每 IP 12 次/600 秒 + 全局每日 400,000 tokens / 120 次调用；超时与总时限、429/5xx 重试 2 次 + 角色降级、401/403 不重试；无后端自动降级为静态示例（GitHub Pages）。
 
-4. **模型接入方式**：全部 AI 调用只走开放盐城 OPC 社区平台 **OpenCSG AI 网关** `https://opencsg.com/aigateway/v1/chat/completions`（OpenAI 兼容）。线上实际模型 `deepseek-v4.1-flash-1214`，由魔搭创空间 `/variables` 的 `OPENCSG_MODEL_FAST` 与 `OPENCSG_MODEL_REASONING` 配置，代码不硬编码模型 ID；`OPENCSG_API_KEY` 仅存 `/secrets` 环境变量，不入库/不写日志/不回显；启动时异步 `GET /v1/models` 自检（线上 24 个可用模型）。核心功能（D4 假设与 8D 草稿）均为平台模型真实调用，无其他模型直连。`/v1/embeddings`、`/v1/rerank` 与视觉模型尚未接入，属正式版知识库路线。
+4. **模型接入方式**：全部 AI 调用只走开放盐城 OPC 社区平台 **OpenCSG AI 网关** `https://opencsg.com/aigateway/v1/chat/completions`（OpenAI 兼容）。线上实际模型 `deepseek-v4.1-flash-1214`，由魔搭创空间 `/variables` 的 `OPENCSG_MODEL_FAST` 与 `OPENCSG_MODEL_REASONING` 配置，代码不硬编码模型 ID；`OPENCSG_API_KEY` 仅存 `/secrets` 环境变量，不入库/不写日志/不回显；启动时异步 `GET /v1/models` 自检（线上 24 个可用模型）。核心功能（D4 假设与 8D 草稿）均为平台模型真实调用，无其他模型直连。模型为 OpenCSG API 市场在架 `Commercial API`（`https://opencsg.com/models/deepseek-ai/DeepSeek-V4.1-Flash-1214`，MIT，1M 上下文）；官方牌价（每百万 tokens）忙时 08:00–22:00 输入 ¥2.20 / 输出 ¥8.80、闲时 22:00–08:00 输入 ¥1.10 / 输出 ¥4.40（缓存命中 ¥0.04 / ¥0.02），产品内成本按配置价目估算、非平台账单。`/v1/embeddings`、`/v1/rerank` 与视觉模型尚未接入，属正式版知识库路线。
 
 5. **测试计划与结果**：
    - **离线确定性规则评测**：`studio/tests/golden.jsonl` 28 条，**28/28 PASS**（`docs/evals/eval_report_20261226.md`），覆盖证据白名单、无证据降置信、5Why 截断、G3 门禁、37/42 冲突并列、内部标记净化、三语本地化、DOCX 导出、网关 401 不重试、限流、提示注入、快照 LRU。**声明：此为服务端规则评测，不等同模型生成准确率。**
