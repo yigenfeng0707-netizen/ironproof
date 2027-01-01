@@ -37,6 +37,7 @@ $RequiredFiles = @(
     'submission\IronProof_作品说明_v1.md',
     'submission\IronProof_3分钟实拍视频_分镜与口播.md',
     'submission\IronProof_Demo_3min_v1.mp4',
+    'submission\IronProof_Demo_3min_v2.mp4',
     'submission\assets\ui-evidence.png',
     'submission\assets\ui-rootcause.png',
     'submission\assets\ui-report.png',
@@ -45,6 +46,9 @@ $RequiredFiles = @(
     'docs\evals\eval_run_20261226.json',
     'docs\evals\test_records.md',
     'docs\evals\cost-note.md',
+    'docs\evals\ledger_redacted_20261230.csv',
+    'docs\evals\ledger_redacted_20261231.csv',
+    'docs\evals\artifact_8D_K-01_zh_20261231.docx',
     'studio\tests\golden.jsonl',
     'studio\app\static\demo\k01\README.md',
     'studio\app\static\demo\k01\k01_complaint.eml',
@@ -56,6 +60,8 @@ $RequiredFiles = @(
     'studio\README.md',
     'THIRD_PARTY_LICENSES.md',
     'docs\COMPLIANCE_PACK.md',
+    'submission\OpenCSG提交页_字段核对清单.md',
+    'submission\IronProof_官方规则逐条自评_v1.md',
     '07_专家团集体评估_v0.3.0.md',
     '08_项目进度与剩余冲刺清单_20261230.md'
 )
