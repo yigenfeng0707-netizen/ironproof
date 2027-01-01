@@ -1,6 +1,6 @@
 # OpenCSG 作品提交页 · 字段核对清单（v1）
 
-> **当前状态（2027-01-01 10:07 已正式提交）**：OpenCSG 提交页状态已由用户确认变为**「已提交 · 提交于 2027/1/1 10:07:07」**（主账号 fengyigen，提交后仍可编辑直到进入评审）。提交内容：标题 + 414 字简介 + 演示链接 + 代码仓库 + 演示视频 v1 直链 + 百度网盘链接（dcfa）。**待办**：① 归档回执截图 `submission/OpenCSG_提交回执.png`（截图工具故障，待用户截图）；② 1/3–1/6 用户证据补齐后重传网盘包；③ 可选：推送 v2 视频直链后更新演示视频字段。
+> **当前状态（2027-01-01 10:07 已正式提交）**：OpenCSG 提交页状态已由用户确认变为**「已提交 · 提交于 2027/1/1 10:07:07」**（主账号 fengyigen，提交后仍可编辑直到进入评审）。提交内容：标题 + 414 字简介 + 演示链接 + 代码仓库 + **演示视频 v2 实拍版直链**（用户提交前已自行更新为 `IronProof_Demo_3min_v2.mp4`，经快照回读确认）+ 百度网盘链接（dcfa）。**待办**：① 归档回执截图 `submission/OpenCSG_提交回执.png`（截图工具故障，待用户另存）；② 1/3–1/6 用户证据补齐后重传网盘包。
 > **官方时间窗口**：报名截止 2027-01-08 18:00；作品提交 2027-01-04 → **01-10 18:00**；补正 01-09 12:00；初赛评审 01-11~15；复赛 01-16~17；决赛 01-23 盐城线下。**建议 1/7 打包上传网盘并替换材料链接+提取码，1/10 前完成最终提交并截图。**
 
 ## 1. 逐字段核对表
@@ -13,7 +13,7 @@
 | 4 | **演示链接（主）** | ✅ 已填 `https://gsym236998-ironproof.ms.show/`（12/31 填入并保存草稿；GET `/healthz` 200 已复验） | 创空间公开页；展示名 v0.3.0 | 提交前再次巡检 `/healthz`、`/api/meta` 200；无痕窗口 + 手机蜂窝网打开，确认 iframe 中横幅「在线 AI 版 v0.3.0」 | ☑ 已填（提交前复验） |
 | 5 | 备用链接（如页面支持） | `https://yigenfeng0707-netizen.github.io/ironproof/`（静态离线降级） | Pages Actions `#51889153002` 全绿 | 确认禁用 AI/DOCX/账本按钮、0 console error | ☐ |
 | 6 | 代码仓库 | `https://github.com/yigenfeng0707-netizen/ironproof`（公开 main） | 公开 main；2026-12-31 已同步 12/31 成果（最新提交 `f1f42fe` + 口径补丁，以远程 main 为准） | 公开可访问、无 Key、Actions 全绿 | ☐ |
-| 7 | **演示视频** | ✅ 已填 `https://github.com/yigenfeng0707-netizen/ironproof/blob/main/submission/IronProof_Demo_3min_v1.mp4`（仓库内 v1 合成版直链，在线可播/可下载）；**v2 实拍版 9.90MB 待推远端后可换成 v2 直链** | 分镜与口播脚本 `submission/IronProof_3分钟实拍视频_分镜与口播.md`（文首 v2/v1 成品说明） | v2 规格/解码/抽帧/音量校验通过（12/31）；三段等待不跳切；旁白与画面数字一致 | ☑ 已填 v1 直链（v2 可选升级） |
+| 7 | **演示视频** | ✅ 已提交 **v2 实拍版直链** `https://github.com/yigenfeng0707-netizen/ironproof/blob/main/submission/IronProof_Demo_3min_v2.mp4`（真实调用录屏 9.90MB / 189.50s，用户提交前自行替换，2027-01-01 快照回读确认） | 分镜与口播脚本 `submission/IronProof_3分钟实拍视频_分镜与口播.md`（文首 v2 成品说明）；main @ acb7919 | 规格/解码/抽帧/音量校验通过（12/31）；三段等待不跳切；旁白与画面数字一致 | ☑ 已提交 v2 直链 |
 | 8 | PPT / 作品材料 | **`submission/IronProof_PPT_v2.pdf`（10 页视觉增强版，已确认为提交版）** + `IronProof_作品说明_v1.md`；v1 PPT/PDF 保留作备份 | 逐页讲稿 `IronProof_PPT_v1_逐页内容与讲稿.md`（口径两版一致） | ≤10 页、中/韩文字体正常、无 `【】` 占位 | ☐ |
 | 9 | **作品材料网盘链接 + 提取码** | ✅ 已填 `https://pan.baidu.com/s/1ZGAfqg3kqY0dnmF8jnHhSA?pwd=dcfa`（提取码 `dcfa`，永久有效；12/31 22:03 上传 `IronProof_作品材料_v1.zip` 18.43MB / 34 文件，分享链接 GET 200 验证通过） | `tools/build_submission_package.ps1`（密钥扫描 0 命中；包内含 `00_SHA256SUMS.txt` 清单） | 无痕窗口验证链接与提取码可下载 | ☑ 已填（提交前复验提取码） |
 | 10 | 模型接入说明 | OpenCSG 网关 `https://opencsg.com/aigateway/v1/chat/completions`；模型 `deepseek-v4.1-flash-1214`（env `OPENCSG_MODEL_FAST/REASONING`）；Key 仅 `/secrets`；`/v1/models` 自检；账本为实时数据：12/30 快照 2 条/累计 15 次；**12/31 实拍录制新增 3 次真实调用（D4 + 中 8D + 韩 8D），快照 5 条/累计 18 次、0 错误**（当日账本 CSV 已归档，PPT 中的“2 条”为 12/31 上午快照） | `submission/IronProof_作品说明_v1.md` 第 4 条、根 README 第七节、`docs/evals/ledger_redacted_20261231.csv` | 与页面账本/CSV 可交叉验证 | ☐ |
